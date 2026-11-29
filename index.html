@@ -269,6 +269,19 @@
         }
         .col-add-btn:hover { background: var(--primary-light); }
 
+        .col-archive-btn {
+            background: transparent;
+            border: none;
+            color: #78909C;
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 3px 6px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        .col-archive-btn:hover { background: #ECEFF1; color: #37474F; transform: scale(1.15); }
+
         .col-del-btn {
             background: transparent;
             border: none;
@@ -292,6 +305,25 @@
             border-color: var(--primary) !important;
         }
 
+        /* 拖曳懸停欄位高亮與落點指示線 (HTML5 Drag & Drop) */
+        .topic-column.drag-over-column {
+            background: #E8F5E9 !important;
+            border: 2px dashed var(--primary) !important;
+        }
+        .drop-indicator-line {
+            height: 4px;
+            background: #1976D2;
+            border-radius: 2px;
+            margin: 4px 0;
+            box-shadow: 0 0 8px rgba(25, 118, 210, 0.7);
+            pointer-events: none;
+            animation: pulseIndicator 0.8s infinite alternate;
+        }
+        @keyframes pulseIndicator {
+            from { opacity: 0.6; transform: scaleY(1); }
+            to { opacity: 1; transform: scaleY(1.5); }
+        }
+
         .column-cards {
             flex: 1;
             overflow-y: auto;
@@ -299,6 +331,8 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+            min-height: 80px;
+            transition: background 0.15s;
         }
         .column-cards::-webkit-scrollbar { width: 6px; }
         .column-cards::-webkit-scrollbar-thumb { background: #CFD8DC; border-radius: 3px; }
@@ -322,16 +356,107 @@
             padding: 14px;
             box-shadow: var(--shadow-sm);
             border: 1px solid #ECEFF1;
-            transition: transform 0.15s, box-shadow 0.15s;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
             position: relative;
+            cursor: grab;
+            user-select: none;
         }
         .card:hover {
             transform: translateY(-2px);
             box-shadow: var(--shadow-md);
         }
+        .card:active {
+            cursor: grabbing;
+        }
+        .card.is-dragging {
+            opacity: 0.38 !important;
+            transform: scale(0.97) !important;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2) !important;
+            border: 2px dashed var(--primary) !important;
+            cursor: grabbing !important;
+        }
         .card.is-pinned {
             border: 2px solid #FFB74D;
             box-shadow: 0 4px 12px rgba(255, 152, 0, 0.15);
+        }
+
+        /* 標籤快篩藥丸 (#tag) 與搜尋高亮 */
+        .tag-pill {
+            display: inline-block;
+            background: #E0F2F1;
+            color: #00796B;
+            padding: 1px 7px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 1px 3px 1px 0;
+            transition: all 0.15s;
+            border: 1px solid rgba(0, 121, 107, 0.25);
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+        .tag-pill:hover {
+            background: #00796B;
+            color: #FFFFFF;
+            transform: scale(1.06);
+            box-shadow: 0 2px 5px rgba(0, 121, 107, 0.3);
+        }
+        mark.search-highlight {
+            background: #FFF59D;
+            color: #BF360C;
+            padding: 0 3px;
+            border-radius: 3px;
+            font-weight: 700;
+        }
+
+        /* 圖片壓縮資訊標籤 */
+        .compress-badge {
+            font-size: 0.72rem;
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: 1px solid #A5D6A7;
+            display: inline-block;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* 封存主題清單管理 */
+        .archived-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .archived-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #F8F9FA;
+            border: 1px solid var(--border);
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            transition: background 0.15s;
+        }
+        .archived-item:hover { background: #ECEFF1; }
+        .archived-item-title {
+            font-weight: 700;
+            font-size: 0.93rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .archived-badge {
+            background: #CFD8DC;
+            color: #37474F;
+            font-size: 0.76rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: normal;
         }
         .card-top {
             display: flex;
@@ -627,23 +752,115 @@
         .trash-item-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 2px; }
         .trash-item-sub { font-size: 0.76rem; color: var(--text-sub); }
 
-        /* 圖片燈箱 */
-        .lightbox-modal {
+        /* 圖片燈箱同主題輪播 (Lightbox Carousel) */
+        .lightbox-container {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.88);
+            background: rgba(0, 0, 0, 0.92);
             z-index: 2000;
             align-items: center;
             justify-content: center;
-            cursor: zoom-out;
+            backdrop-filter: blur(5px);
+            user-select: none;
         }
-        .lightbox-modal.show { display: flex; }
-        .lightbox-modal img {
+        .lightbox-container.show { display: flex; }
+        .lightbox-content-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             max-width: 90vw;
             max-height: 90vh;
+            position: relative;
+            animation: zoomFade 0.2s ease-out;
+        }
+        @keyframes zoomFade {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .lightbox-content-box img {
+            max-width: 86vw;
+            max-height: 76vh;
             border-radius: var(--radius-sm);
-            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 8px 36px rgba(0,0,0,0.65);
+            object-fit: contain;
+        }
+        .lightbox-caption {
+            margin-top: 14px;
+            color: #ECEFF1;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0,0,0,0.65);
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.18);
+        }
+        .lightbox-topic-badge {
+            background: var(--primary);
+            color: #FFFFFF;
+            padding: 2px 9px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .lightbox-counter {
+            color: #90A4AE;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .lightbox-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.16);
+            color: #FFFFFF;
+            border: 1px solid rgba(255,255,255,0.28);
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            font-size: 2.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 2005;
+            line-height: 1;
+        }
+        .lightbox-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.38);
+            transform: translateY(-50%) scale(1.1);
+        }
+        .lightbox-prev { left: 24px; }
+        .lightbox-next { right: 24px; }
+        .lightbox-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.28);
+            color: #FFF;
+            border-radius: 50%;
+            width: 42px; height: 42px;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 2010;
+        }
+        .lightbox-close-btn:hover {
+            background: #E53935;
+            border-color: #E53935;
+            transform: scale(1.1);
+        }
+        @media (max-width: 600px) {
+            .lightbox-nav-btn { width: 42px; height: 42px; font-size: 1.6rem; }
+            .lightbox-prev { left: 8px; }
+            .lightbox-next { right: 8px; }
         }
 
         /* 提示通知 (Toast) */
@@ -732,6 +949,7 @@
 
             <button class="btn btn-outline" id="btnRefresh" title="重新整理">🔄 整理</button>
             <button class="btn btn-outline" id="btnExport" title="一鍵匯出本記事牆備份">📥 匯出</button>
+            <button class="btn btn-outline" id="btnArchivedTopics" onclick="openArchivedModal()" title="檢視與管理已封存隱藏的主題">📦 封存 (<span id="archivedCount">0</span>)</button>
             <button class="btn btn-outline" id="btnAddTopic">➕ 主題</button>
             <button class="btn btn-primary" id="btnNewNote">➕ 新增筆記</button>
             <button class="btn btn-outline" id="btnAdmin" title="總管理者設定">⚙️ 管理</button>
@@ -1035,9 +1253,35 @@
         </div>
     </div>
 
-    <!-- 圖片燈箱 (Lightbox) -->
-    <div class="lightbox-modal" id="lightboxModal" onclick="this.classList.remove('show')">
-        <img id="lightboxImg" src="" alt="放大檢視">
+    <!-- ================= 彈窗 8：已封存隱藏的主題管理 ================= -->
+    <div class="modal" id="modalArchivedTopics">
+        <div class="modal-card" style="max-width: 480px;">
+            <h3>📦 已封存主題管理</h3>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 14px; line-height: 1.4;">
+                已封存的主題及其卡片將從主要看板中隱藏，以避免畫面橫向過度展開。點選「解除封存」可隨時恢復至看板檢視。
+            </p>
+            <div class="archived-list" id="archivedListContainer">
+                <p style="text-align: center; color: #888; padding: 25px;">載入已封存主題中...</p>
+            </div>
+            <div class="modal-footer" style="margin-top: 18px;">
+                <button class="btn btn-outline" onclick="closeAllModals()">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 圖片燈箱同主題輪播 (Lightbox Carousel) ================= -->
+    <div class="lightbox-container" id="lightboxModal" onclick="closeLightbox(event)">
+        <button type="button" class="lightbox-nav-btn lightbox-prev" id="btnLightboxPrev" onclick="navigateLightbox(-1); event.stopPropagation();" title="上一張 (鍵盤 ←)">‹</button>
+        <div class="lightbox-content-box" onclick="event.stopPropagation();">
+            <img id="lightboxImg" src="" alt="放大檢視">
+            <div class="lightbox-caption" id="lightboxCaption">
+                <span id="lightboxTopicBadge" class="lightbox-topic-badge"></span>
+                <span id="lightboxTitleText"></span>
+                <span id="lightboxCounter" class="lightbox-counter">1 / 1</span>
+            </div>
+        </div>
+        <button type="button" class="lightbox-nav-btn lightbox-next" id="btnLightboxNext" onclick="navigateLightbox(1); event.stopPropagation();" title="下一張 (鍵盤 →)">›</button>
+        <button type="button" class="lightbox-close-btn" onclick="closeLightbox();" title="關閉 (Esc 鍵)">✖</button>
     </div>
 
     <!-- Toast 容器 -->
@@ -1054,6 +1298,7 @@
         let currentViewMode = 'public'; // 當前檢視模式：'public' (公用首頁) | 'personal' (個人首頁)
         let currentUser = null; // 當前看板操作上下文 { username, displayName, sheetName, role }
         let boardTopics = [];
+        let boardArchivedTopics = []; // Phase 4: 已封存隱藏的主題清單
         let boardCards = [];
         let currentNewImageBase64 = null;
         let currentEditImageState = null;
@@ -1062,6 +1307,7 @@
         let pendingDeleteId = null;
         let pendingReorderCard = null;
         let currentAdminSessionPin = null;
+        let draggedCardId = null; // Phase 4: HTML5 拖曳中卡片 ID
 
         // UI 元素
         const boardCanvas = document.getElementById('boardCanvas');
@@ -1380,6 +1626,9 @@
                 });
                 const result = await res.json();
                 if (result.status === 'success') {
+                    boardArchivedTopics = result.archivedTopics || [];
+                    updateArchivedBadgeCount();
+
                     const serverTopics = result.topics || [];
                     let pendingTopics = getPendingEmptyTopics();
                     // 若 pendingTopics 已經在 serverTopics 內（即已發布卡片），自 pending 移除
@@ -1387,9 +1636,6 @@
                     savePendingEmptyTopics(pendingTopics);
 
                     const mergedTopics = [...new Set([...serverTopics, ...pendingTopics])];
-                    if (mergedTopics.length === 0) {
-                        mergedTopics.push('一般記事');
-                    }
                     boardTopics = mergedTopics;
 
                     boardCards = result.cards || [];
@@ -1405,20 +1651,317 @@
             }
         }
 
-        // ================= 3. 渲染 Padlet 貨架看板 (Shelf Columns) =================
+        // ================= 3. 搜尋關鍵字高亮與 #tag 快篩模組 =================
+        function highlightKeyword(htmlSafeText, keyword) {
+            if (!keyword || !htmlSafeText) return htmlSafeText;
+            const escapedKwd = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escapedKwd})`, 'gi');
+            return htmlSafeText.replace(regex, '<mark class="search-highlight">$1</mark>');
+        }
+
+        function formatCardContent(rawText, keyword) {
+            if (!rawText) return '';
+            let safe = escapeHtml(rawText);
+
+            // 1. 轉換 URL 為超連結
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            safe = safe.replace(urlRegex, url => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;">${url}</a>`);
+
+            // 2. 轉換 #標籤 為可點擊快篩藥丸
+            const tagRegex = /#([\u4e00-\u9fa5\w]+)/g;
+            safe = safe.replace(tagRegex, (match, tag) => {
+                return `<span class="tag-pill" onclick="searchByTag('${tag}'); event.stopPropagation();" title="點擊快篩 #${tag}">#${tag}</span>`;
+            });
+
+            // 3. 高亮搜尋關鍵字 (避開 HTML tag 標籤內部)
+            if (keyword) {
+                const escapedKwd = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(?![^<]*>)(${escapedKwd})`, 'gi');
+                safe = safe.replace(regex, '<mark class="search-highlight">$1</mark>');
+            }
+
+            return safe;
+        }
+
+        window.searchByTag = function(tag) {
+            if (!searchInput) return;
+            searchInput.removeAttribute('readonly');
+            searchInput.value = tag;
+            updateSearchClearBtn();
+            renderBoard();
+            searchInput.focus();
+            showToast(`已快篩標籤【#${tag}】`, 'info');
+        };
+
+        // ================= 3.1 卡片複製快速新增 (Duplicate Note) =================
+        window.cloneCardToNew = function(cardId) {
+            const card = boardCards.find(c => c.id === cardId);
+            if (!card) return;
+
+            openNewCardModal(card.topic);
+
+            // 預填標題與內文
+            document.getElementById('newCardTitle').value = card.title ? `${card.title} (副本)` : '';
+            document.getElementById('newCardContent').value = card.content || '';
+
+            // 預設便利貼底色
+            if (card.bgColor) {
+                selectedNewColor = card.bgColor;
+                document.querySelectorAll('#newColorPalette .color-dot').forEach(d => {
+                    if (d.dataset.color === card.bgColor) d.classList.add('active');
+                    else d.classList.remove('active');
+                });
+            }
+
+            showToast(`已複製【${card.topic}】筆記內容，可微調後直接發布！`, 'info');
+            setTimeout(() => document.getElementById('newCardContent').focus(), 150);
+        };
+
+        // ================= 3.2 主題封存與隱藏管理 =================
+        window.confirmArchiveTopic = async function(topic) {
+            const count = boardCards.filter(c => c.topic === topic).length;
+            if (!confirm(`確定要封存並隱藏主題【${topic}】嗎？\n該主題目前包含 ${count} 筆記事。\n\n封存後該主題會從主要看板隱藏，不會刪除任何資料，隨時可至上方「📦 封存」管理中隨時解除封存恢復！`)) return;
+
+            showLoading(`封存主題【${topic}】中...`);
+            try {
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'archiveTopic',
+                        sheetName: currentUser.sheetName,
+                        topic: topic
+                    })
+                });
+                const result = await res.json();
+                if (result.status === 'success') {
+                    if (!boardArchivedTopics.includes(topic)) {
+                        boardArchivedTopics.push(topic);
+                    }
+                    updateArchivedBadgeCount();
+                    renderBoard();
+                    showToast(`主題【${topic}】已成功封存隱藏`, 'success');
+                } else {
+                    showToast(result.message || '封存失敗', 'error');
+                }
+            } catch (e) {
+                showToast('連線失敗', 'error');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.openArchivedModal = function() {
+            const container = document.getElementById('archivedListContainer');
+            if (!boardArchivedTopics || boardArchivedTopics.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#9E9E9E; padding:30px 10px;">目前尚無任何已封存隱藏的主題。</p>';
+            } else {
+                let html = '';
+                boardArchivedTopics.forEach(topic => {
+                    const count = boardCards.filter(c => c.topic === topic).length;
+                    html += `
+                        <div class="archived-item">
+                            <div class="archived-item-title">
+                                <span>📦 ${escapeHtml(topic)}</span>
+                                <span class="archived-badge">${count} 筆記事</span>
+                            </div>
+                            <button type="button" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.82rem; color: var(--primary); border-color: var(--primary);" onclick="unarchiveTopic('${escapeHtml(topic)}')">
+                                ♻️ 解除封存
+                            </button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+            document.getElementById('modalArchivedTopics').classList.add('show');
+        };
+
+        window.unarchiveTopic = async function(topic) {
+            showLoading(`解除封存【${topic}】中...`);
+            try {
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'unarchiveTopic',
+                        sheetName: currentUser.sheetName,
+                        topic: topic
+                    })
+                });
+                const result = await res.json();
+                if (result.status === 'success') {
+                    boardArchivedTopics = boardArchivedTopics.filter(t => t !== topic);
+                    if (!boardTopics.includes(topic)) boardTopics.push(topic);
+                    updateArchivedBadgeCount();
+                    closeAllModals();
+                    renderBoard();
+                    showToast(`主題【${topic}】已解除封存並還原至看板！`, 'success');
+
+                    setTimeout(() => {
+                        const targetCol = document.getElementById('col-topic-' + encodeURIComponent(topic));
+                        if (targetCol) {
+                            targetCol.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                            targetCol.classList.add('highlight-pulse');
+                            setTimeout(() => targetCol.classList.remove('highlight-pulse'), 1500);
+                        }
+                    }, 120);
+                } else {
+                    showToast(result.message || '解除封存失敗', 'error');
+                }
+            } catch (e) {
+                showToast('連線失敗', 'error');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        function updateArchivedBadgeCount() {
+            const el = document.getElementById('archivedCount');
+            if (el) el.innerText = boardArchivedTopics.length;
+        }
+
+        // ================= 3.3 HTML5 拖曳排序引擎 (Drag & Drop Engine) =================
+        function handleCardDragStart(e) {
+            draggedCardId = this.dataset.id;
+            this.classList.add('is-dragging');
+            e.dataTransfer.setData('text/plain', draggedCardId);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleCardDragEnd(e) {
+            this.classList.remove('is-dragging');
+            document.querySelectorAll('.topic-column').forEach(c => c.classList.remove('drag-over-column'));
+            removeDropIndicators();
+            draggedCardId = null;
+        }
+
+        function handleColumnDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const cardsContainer = this;
+            const afterElement = getDragAfterElement(cardsContainer, e.clientY);
+            showDropIndicator(cardsContainer, afterElement);
+        }
+
+        function handleColumnDragEnter(e) {
+            const col = this.closest('.topic-column');
+            if (col) col.classList.add('drag-over-column');
+        }
+
+        function handleColumnDragLeave(e) {
+            if (!this.contains(e.relatedTarget)) {
+                const col = this.closest('.topic-column');
+                if (col) col.classList.remove('drag-over-column');
+                removeDropIndicators();
+            }
+        }
+
+        async function handleColumnDrop(e) {
+            e.preventDefault();
+            const cardsContainer = this;
+            const targetTopic = cardsContainer.dataset.topic;
+            const col = cardsContainer.closest('.topic-column');
+            if (col) col.classList.remove('drag-over-column');
+            removeDropIndicators();
+
+            if (!draggedCardId || !targetTopic) return;
+
+            const afterElement = getDragAfterElement(cardsContainer, e.clientY);
+            const cardsInTopic = boardCards.filter(c => c.topic === targetTopic);
+            let targetIndex = 1;
+
+            if (afterElement) {
+                const afterId = afterElement.dataset.id;
+                const idx = cardsInTopic.findIndex(c => c.id === afterId);
+                targetIndex = idx !== -1 ? idx + 1 : cardsInTopic.length + 1;
+            } else {
+                targetIndex = cardsInTopic.length + 1;
+            }
+
+            const movingCard = boardCards.find(c => c.id === draggedCardId);
+            if (!movingCard) return;
+
+            if (movingCard.topic === targetTopic) {
+                const curIdx = cardsInTopic.findIndex(c => c.id === draggedCardId) + 1;
+                if (curIdx === targetIndex || curIdx === targetIndex - 1) {
+                    return;
+                }
+            }
+
+            // 1. 樂觀 UI 即時重整
+            movingCard.topic = targetTopic;
+            boardCards = boardCards.filter(c => c.id !== draggedCardId);
+            const otherTopicCards = boardCards.filter(c => c.topic === targetTopic);
+            otherTopicCards.sort((a, b) => a.orderIndex - b.orderIndex);
+            const insertPos = Math.max(0, Math.min(targetIndex - 1, otherTopicCards.length));
+            otherTopicCards.splice(insertPos, 0, movingCard);
+            otherTopicCards.forEach((c, idx) => c.orderIndex = idx + 1);
+
+            renderBoard();
+            showToast(`已移動記事至【${targetTopic}】`, 'info');
+
+            // 2. 背景非同步同步至後端
+            try {
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'moveCard',
+                        sheetName: currentUser.sheetName,
+                        id: movingCard.id,
+                        targetTopic: targetTopic,
+                        targetIndex: targetIndex
+                    })
+                });
+            } catch (err) {
+                console.error('拖曳儲存異常:', err);
+            }
+        }
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.card:not(.is-dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function showDropIndicator(container, afterElement) {
+            removeDropIndicators();
+            const line = document.createElement('div');
+            line.className = 'drop-indicator-line';
+            if (afterElement) {
+                container.insertBefore(line, afterElement);
+            } else {
+                container.appendChild(line);
+            }
+        }
+
+        function removeDropIndicators() {
+            document.querySelectorAll('.drop-indicator-line').forEach(el => el.remove());
+        }
+
+        // ================= 3.4 渲染 Padlet 貨架看板 (Shelf Columns) =================
         function renderBoard() {
             boardCanvas.innerHTML = '';
             preventSearchAutofill();
             const keyword = searchInput.value.trim().toLowerCase();
 
             const allTopics = [...new Set([...boardTopics, ...boardCards.map(c => c.topic)])];
-            if (allTopics.length === 0) {
-                allTopics.push('一般記事');
+            // 過濾掉已封存隱藏的主題
+            const visibleTopics = allTopics.filter(t => !boardArchivedTopics.includes(t));
+            if (visibleTopics.length === 0) {
+                visibleTopics.push('一般記事');
             }
 
             let renderedTopicsCount = 0;
 
-            allTopics.forEach(topic => {
+            visibleTopics.forEach(topic => {
                 let cardsInTopic = boardCards.filter(c => c.topic === topic);
 
                 if (keyword) {
@@ -1437,24 +1980,32 @@
                 const colEl = document.createElement('div');
                 colEl.className = 'topic-column';
                 colEl.id = 'col-topic-' + encodeURIComponent(topic);
+                colEl.dataset.topic = topic;
 
-                const canDelete = cardsInTopic.length === 0 && allTopics.length > 1;
+                const canDelete = cardsInTopic.length === 0 && visibleTopics.length > 1;
 
                 colEl.innerHTML = `
                     <div class="column-header">
                         <div class="column-title">
-                            <span>🏷️ ${escapeHtml(topic)}</span>
+                            <span>🏷️ ${highlightKeyword(escapeHtml(topic), keyword)}</span>
                             <span class="column-count">${cardsInTopic.length}</span>
                         </div>
                         <div style="display:flex;align-items:center;gap:4px;">
-                            ${canDelete ? `<button class="col-del-btn" title="刪除此空白主題欄位" onclick="removeEmptyTopic('${escapeHtml(topic)}')">🗑️</button>` : ''}
-                            <button class="col-add-btn" onclick="openNewCardModal('${escapeHtml(topic)}')" title="在此主題新增記事">＋</button>
+                            ${canDelete ? `<button type="button" class="col-del-btn" title="刪除此空白主題欄位" onclick="removeEmptyTopic('${escapeHtml(topic)}')">🗑️</button>` : ''}
+                            <button type="button" class="col-archive-btn" title="封存並隱藏此主題" onclick="confirmArchiveTopic('${escapeHtml(topic)}')">📦</button>
+                            <button type="button" class="col-add-btn" onclick="openNewCardModal('${escapeHtml(topic)}')" title="在此主題新增記事">＋</button>
                         </div>
                     </div>
-                    <div class="column-cards" id="col-cards-${encodeURIComponent(topic)}"></div>
+                    <div class="column-cards" id="col-cards-${encodeURIComponent(topic)}" data-topic="${escapeHtml(topic)}"></div>
                 `;
 
                 const cardsContainer = colEl.querySelector('.column-cards');
+
+                // 為欄位容器綁定拖曳落點事件
+                cardsContainer.addEventListener('dragover', handleColumnDragOver);
+                cardsContainer.addEventListener('dragenter', handleColumnDragEnter);
+                cardsContainer.addEventListener('dragleave', handleColumnDragLeave);
+                cardsContainer.addEventListener('drop', handleColumnDrop);
 
                 if (cardsInTopic.length === 0) {
                     cardsContainer.innerHTML = `
@@ -1470,15 +2021,22 @@
                         const cardEl = document.createElement('div');
                         cardEl.className = `card ${card.isPinned ? 'is-pinned' : ''}`;
                         cardEl.dataset.id = card.id;
+                        cardEl.dataset.topic = card.topic;
+                        cardEl.draggable = true;
+
+                        // 綁定卡片拖曳開始與結束事件
+                        cardEl.addEventListener('dragstart', handleCardDragStart);
+                        cardEl.addEventListener('dragend', handleCardDragEnd);
+
                         if (card.bgColor) {
                             cardEl.style.backgroundColor = card.bgColor;
                         }
 
                         const imgHtml = card.imageUrl 
-                            ? `<img class="card-img" src="${card.imageUrl}" alt="附圖" onclick="openLightbox('${card.imageUrl}')" loading="lazy">` 
+                            ? `<img class="card-img" src="${card.imageUrl}" alt="附圖" onclick="openLightboxByCard('${card.id}')" loading="lazy">` 
                             : '';
                         const titleHtml = card.title 
-                            ? `<div class="card-title">${escapeHtml(card.title)}</div>` 
+                            ? `<div class="card-title">${highlightKeyword(escapeHtml(card.title), keyword)}</div>` 
                             : '';
 
                         const pinBadgeHtml = card.isPinned ? `<span class="card-pinned-badge">📌 置頂</span>` : '';
@@ -1494,13 +2052,14 @@
                                     <button class="action-icon-btn" title="上移" ${isFirst ? 'disabled style="opacity:0.3;cursor:default;"' : `onclick="swapCardOrder('${card.id}', '${cardsInTopic[index-1].id}')"`}>▲</button>
                                     <button class="action-icon-btn" title="下移" ${isLast ? 'disabled style="opacity:0.3;cursor:default;"' : `onclick="swapCardOrder('${card.id}', '${cardsInTopic[index+1].id}')"`}>▼</button>
                                     <button class="action-icon-btn" title="指定序號" onclick="openReorderModal('${card.id}', '${escapeHtml(card.topic)}', ${index + 1}, ${cardsInTopic.length})">🔢</button>
+                                    <button class="action-icon-btn btn-clone" title="複製此筆記快速新增" onclick="cloneCardToNew('${card.id}')">📋</button>
                                     <button class="action-icon-btn" title="編輯" onclick="openEditModal('${card.id}')">✏️</button>
                                     <button class="action-icon-btn btn-del" title="刪除" onclick="openDeleteModal('${card.id}', '${escapeHtml(card.title || card.content.substring(0, 15))}')">🗑️</button>
                                 </div>
                             </div>
                             ${titleHtml}
                             ${imgHtml}
-                            <div class="card-content">${linkify(escapeHtml(card.content))}</div>
+                            <div class="card-content">${formatCardContent(card.content, keyword)}</div>
                             <div class="card-footer">
                                 <span>🕒 ${card.createdAt || ''}</span>
                                 <button class="btn-like" onclick="likeCard('${card.id}', this)" title="送出愛心">
@@ -1650,17 +2209,104 @@
             }
         });
 
-        function handleFilePick(file, previewBoxId, callback) {
+        // ================= 前端 Canvas WebP 圖片智慧壓縮模組 =================
+        function compressImageToWebP(file, maxWidth = 1600, quality = 0.85) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    return reject(new Error('非有效圖片檔案'));
+                }
+                const originalSize = file.size;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth || h > maxWidth) {
+                            if (w > h) {
+                                h = Math.round((h * maxWidth) / w);
+                                w = maxWidth;
+                            } else {
+                                w = Math.round((w * maxWidth) / h);
+                                h = maxWidth;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        let mimeType = 'image/webp';
+                        let dataUrl = canvas.toDataURL(mimeType, quality);
+                        if (dataUrl.indexOf('data:image/webp') === -1) {
+                            mimeType = 'image/jpeg';
+                            dataUrl = canvas.toDataURL(mimeType, quality);
+                        }
+
+                        const compressedSize = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 0.75);
+                        const savings = Math.max(0, Math.round(((originalSize - compressedSize) / originalSize) * 100));
+
+                        resolve({
+                            base64: dataUrl,
+                            originalSize: originalSize,
+                            compressedSize: compressedSize,
+                            savings: savings,
+                            dimensions: `${w} × ${h}`,
+                            format: mimeType.split('/')[1].toUpperCase()
+                        });
+                    };
+                    img.onerror = () => reject(new Error('圖片解析失敗'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('檔案讀取失敗'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        async function handleFilePick(file, previewBoxId, callback) {
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (evt) => {
-                callback(evt.target.result);
-                document.getElementById(previewBoxId).innerHTML = `
-                    <img src="${evt.target.result}" alt="預覽">
-                    <button class="preview-remove-btn" onclick="clearPreview('${previewBoxId}', callback)">✕</button>
-                `;
-            };
-            reader.readAsDataURL(file);
+            const previewEl = document.getElementById(previewBoxId);
+            if (previewEl) previewEl.innerHTML = '<span style="color:var(--primary);">⚡ 智慧 WebP 壓縮中...</span>';
+
+            try {
+                const result = await compressImageToWebP(file);
+                callback(result.base64);
+
+                const origStr = formatBytes(result.originalSize);
+                const compStr = formatBytes(result.compressedSize);
+
+                if (previewEl) {
+                    previewEl.innerHTML = `
+                        <img src="${result.base64}" alt="預覽">
+                        <button type="button" class="preview-remove-btn" onclick="clearPreview('${previewBoxId}')">✕</button>
+                        <div style="position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none;">
+                            <span class="compress-badge">⚡ ${result.format} 壓縮: ${origStr} ➔ ${compStr} (-${result.savings}%)</span>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('壓縮失敗，改用原圖', e);
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    callback(evt.target.result);
+                    if (previewEl) {
+                        previewEl.innerHTML = `
+                            <img src="${evt.target.result}" alt="預覽">
+                            <button type="button" class="preview-remove-btn" onclick="clearPreview('${previewBoxId}')">✕</button>
+                        `;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
         }
 
         window.clearPreview = function(previewBoxId) {
@@ -2238,11 +2884,96 @@
             }, 100);
         };
 
-        // ================= 13. 燈箱與共用輔助 =================
-        window.openLightbox = function(url) {
-            document.getElementById('lightboxImg').src = url;
+        // ================= 13. 圖片燈箱同主題輪播模組 (Lightbox Carousel) =================
+        let lightboxImages = [];
+        let lightboxCurrentIndex = 0;
+
+        window.openLightboxByCard = function(cardId) {
+            const currentCard = boardCards.find(c => c.id === cardId);
+            if (!currentCard || !currentCard.imageUrl) return;
+
+            const topic = currentCard.topic;
+            // 收集相同主題下所有包含附圖的卡片
+            lightboxImages = boardCards
+                .filter(c => c.topic === topic && c.imageUrl)
+                .map(c => ({
+                    id: c.id,
+                    url: c.imageUrl,
+                    title: c.title || (c.content ? c.content.substring(0, 25) : '無標題'),
+                    topic: c.topic
+                }));
+
+            lightboxCurrentIndex = lightboxImages.findIndex(item => item.id === cardId);
+            if (lightboxCurrentIndex === -1) lightboxCurrentIndex = 0;
+
+            updateLightboxDisplay();
             document.getElementById('lightboxModal').classList.add('show');
         };
+
+        window.openLightbox = function(url) {
+            const found = boardCards.find(c => c.imageUrl === url);
+            if (found) {
+                openLightboxByCard(found.id);
+            } else {
+                lightboxImages = [{ id: 'temp', url: url, title: '圖片檢視', topic: '檢視' }];
+                lightboxCurrentIndex = 0;
+                updateLightboxDisplay();
+                document.getElementById('lightboxModal').classList.add('show');
+            }
+        };
+
+        function updateLightboxDisplay() {
+            if (!lightboxImages || lightboxImages.length === 0) return;
+            const current = lightboxImages[lightboxCurrentIndex];
+            const imgEl = document.getElementById('lightboxImg');
+            imgEl.src = current.url;
+
+            const topicBadge = document.getElementById('lightboxTopicBadge');
+            if (topicBadge) topicBadge.innerText = current.topic;
+
+            const titleText = document.getElementById('lightboxTitleText');
+            if (titleText) titleText.innerText = current.title ? ` ${current.title}` : '';
+
+            const counter = document.getElementById('lightboxCounter');
+            if (counter) counter.innerText = `${lightboxCurrentIndex + 1} / ${lightboxImages.length}`;
+
+            // 控制上一張/下一張按鈕顯示 (若僅一張圖則不顯示切換鍵)
+            const btnPrev = document.getElementById('btnLightboxPrev');
+            const btnNext = document.getElementById('btnLightboxNext');
+            if (btnPrev && btnNext) {
+                if (lightboxImages.length <= 1) {
+                    btnPrev.style.display = 'none';
+                    btnNext.style.display = 'none';
+                } else {
+                    btnPrev.style.display = 'flex';
+                    btnNext.style.display = 'flex';
+                }
+            }
+        }
+
+        window.navigateLightbox = function(direction) {
+            if (!lightboxImages || lightboxImages.length <= 1) return;
+            lightboxCurrentIndex = (lightboxCurrentIndex + direction + lightboxImages.length) % lightboxImages.length;
+            updateLightboxDisplay();
+        };
+
+        window.closeLightbox = function(e) {
+            if (e && e.target && (e.target.tagName === 'IMG' || e.target.classList.contains('lightbox-nav-btn'))) return;
+            document.getElementById('lightboxModal').classList.remove('show');
+        };
+
+        window.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('lightboxModal');
+            if (modal && modal.classList.contains('show')) {
+                if (e.key === 'ArrowLeft') {
+                    navigateLightbox(-1);
+                } else if (e.key === 'ArrowRight') {
+                    navigateLightbox(1);
+                } else if (e.key === 'Escape') {
+                    closeLightbox();
+                }
+            }
+        });
 
         window.closeAllModals = function() {
             document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));

@@ -178,30 +178,96 @@ function getTargetSheet(requestedSheetName) {
 // 🔐 管理密碼與系統設定管理模組 (儲存於 Admin_Settings 分頁)
 // =============================================================================
 
-function getMasterPin() {
+function getSettingValue(key, defaultValue) {
   try {
     const ss = SpreadsheetApp.openById(SHEET_ID);
     let sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
-    if (!sheet) {
-      sheet = ss.insertSheet(SETTINGS_SHEET_NAME);
-      sheet.appendRow(["key", "value", "description", "updated_at"]);
-      sheet.getRange(1, 1, 1, 4).setFontWeight("bold").setBackground("#37474F").setFontColor("#FFFFFF");
-      sheet.appendRow(["master_pin", "8888", "全域總管理者密碼", new Date()]);
-      sheet.setFrozenRows(1);
-      return "8888";
-    }
-
+    if (!sheet) return defaultValue;
     const data = sheet.getDataRange().getValues();
     for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]).trim() === "master_pin") {
-        return String(data[i][1]).trim() || "8888";
+      if (String(data[i][0]).trim() === key) {
+        return String(data[i][1]).trim() || defaultValue;
       }
     }
-    sheet.appendRow(["master_pin", "8888", "全域總管理者密碼", new Date()]);
-    return "8888";
+    return defaultValue;
   } catch (err) {
+    return defaultValue;
+  }
+}
+
+function setSettingValue(key, value, description) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SETTINGS_SHEET_NAME);
+    sheet.appendRow(["key", "value", "description", "updated_at"]);
+    sheet.getRange(1, 1, 1, 4).setFontWeight("bold").setBackground("#37474F").setFontColor("#FFFFFF");
+    sheet.setFrozenRows(1);
+  }
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]).trim() === key) {
+      sheet.getRange(i + 1, 2).setValue(value);
+      sheet.getRange(i + 1, 4).setValue(new Date());
+      return;
+    }
+  }
+  sheet.appendRow([key, value, description || "", new Date()]);
+}
+
+function getMasterPin() {
+  const pin = getSettingValue("master_pin", "8888");
+  if (!pin) {
+    setSettingValue("master_pin", "8888", "全域總管理者密碼");
     return "8888";
   }
+  return pin;
+}
+
+// 取得特定工作表的已封存主題清單
+function getArchivedTopics(sheetName) {
+  const key = "archived_topics_" + (sheetName || DEFAULT_CARDS_SHEET);
+  const raw = getSettingValue(key, "[]");
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return [];
+  }
+}
+
+// 封存主題
+function handleArchiveTopic(data) {
+  const sheetName = data.sheetName || DEFAULT_CARDS_SHEET;
+  const topic = String(data.topic || "").trim();
+  if (!topic) return jsonResponse({ status: "error", message: "缺少主題名稱" });
+
+  let list = getArchivedTopics(sheetName);
+  if (!list.includes(topic)) {
+    list.push(topic);
+    setSettingValue("archived_topics_" + sheetName, JSON.stringify(list), `工作表 ${sheetName} 之封存主題清單`);
+  }
+  return jsonResponse({
+    status: "success",
+    message: `已成功封存並隱藏主題【${topic}】`,
+    archivedTopics: list
+  });
+}
+
+// 解除封存主題
+function handleUnarchiveTopic(data) {
+  const sheetName = data.sheetName || DEFAULT_CARDS_SHEET;
+  const topic = String(data.topic || "").trim();
+  if (!topic) return jsonResponse({ status: "error", message: "缺少主題名稱" });
+
+  let list = getArchivedTopics(sheetName);
+  list = list.filter(t => t !== topic);
+  setSettingValue("archived_topics_" + sheetName, JSON.stringify(list), `工作表 ${sheetName} 之封存主題清單`);
+
+  return jsonResponse({
+    status: "success",
+    message: `已成功解除封存主題【${topic}】並還原至看板`,
+    archivedTopics: list
+  });
 }
 
 function handleVerifyAdmin(data) {
@@ -225,20 +291,7 @@ function handleUpdateMasterPin(data) {
     return jsonResponse({ status: "error", message: "新密碼長度至少需 4 碼！" });
   }
 
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  let sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
-  if (!sheet) getMasterPin();
-  sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
-
-  const dataRows = sheet.getDataRange().getValues();
-  for (let i = 1; i < dataRows.length; i++) {
-    if (String(dataRows[i][0]).trim() === "master_pin") {
-      sheet.getRange(i + 1, 2).setValue(newPin);
-      sheet.getRange(i + 1, 4).setValue(new Date());
-      return jsonResponse({ status: "success", message: "✅ 總管理密碼已成功更新！" });
-    }
-  }
-  sheet.appendRow(["master_pin", newPin, "全域總管理者密碼", new Date()]);
+  setSettingValue("master_pin", newPin, "全域總管理者密碼");
   return jsonResponse({ status: "success", message: "✅ 總管理密碼已成功更新！" });
 }
 
@@ -339,6 +392,7 @@ function doGet(e) {
       status: "success",
       sheetName: sheetName,
       topics: data.topics,
+      archivedTopics: data.archivedTopics,
       cards: data.cards
     });
   } catch (error) {
@@ -391,6 +445,23 @@ function doPost(e) {
 
       case "setOrderIndex":
         return handleSetOrderIndex(payload);
+
+      // 主題封存與解除封存 (Phase 4)
+      case "archiveTopic":
+        return handleArchiveTopic(payload);
+
+      case "unarchiveTopic":
+        return handleUnarchiveTopic(payload);
+
+      case "getArchivedTopics":
+        return jsonResponse({
+          status: "success",
+          archivedTopics: getArchivedTopics(payload.sheetName)
+        });
+
+      // 拖曳移動與跨欄排序 (Phase 4)
+      case "moveCard":
+        return handleMoveCard(payload);
 
       // 新功能：愛心點讚與卡片置頂
       case "toggleLike":
@@ -478,6 +549,7 @@ function getActiveCards(requestedSheetName) {
 
   return {
     topics: Array.from(topicSet),
+    archivedTopics: getArchivedTopics(requestedSheetName),
     cards: cards
   };
 }
@@ -730,17 +802,93 @@ function handleTogglePin(data) {
   return jsonResponse({ status: "error", message: "找不到該卡片" });
 }
 
+// 8. 跨欄位或同欄位拖曳移動卡片 (HTML5 Drag & Drop Engine)
+function handleMoveCard(data) {
+  const sheet = getTargetSheet(data.sheetName);
+  const id = String(data.id || "").trim();
+  const targetTopic = String(data.targetTopic || "").trim();
+  const targetIndex = parseInt(data.targetIndex, 10);
+
+  if (!id) throw new Error("缺少卡片 ID");
+  if (!targetTopic) throw new Error("缺少目標主題");
+
+  const rows = sheet.getDataRange().getValues();
+  let cardRowIdx = -1;
+
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === id) {
+      cardRowIdx = i + 1;
+      break;
+    }
+  }
+
+  if (cardRowIdx === -1) throw new Error("找不到指定的卡片");
+
+  // 更新該卡片的主題與最後更新時間
+  sheet.getRange(cardRowIdx, 2).setValue(targetTopic);
+  sheet.getRange(cardRowIdx, 9).setValue(new Date());
+
+  // 取得目標主題下所有未刪除的卡片並重新排序
+  const allRows = sheet.getDataRange().getValues();
+  let targetCards = [];
+  for (let i = 1; i < allRows.length; i++) {
+    const isDel = String(allRows[i][9]).toUpperCase() === 'TRUE';
+    const t = String(allRows[i][1] || "未分類").trim();
+    if (!isDel && t === targetTopic) {
+      targetCards.push({
+        row: i + 1,
+        id: String(allRows[i][0]),
+        orderIndex: Number(allRows[i][2]) || 0,
+        isMovingCard: String(allRows[i][0]) === id
+      });
+    }
+  }
+
+  const otherCards = targetCards.filter(c => !c.isMovingCard);
+  otherCards.sort((a, b) => a.orderIndex - b.orderIndex);
+
+  const movingCard = targetCards.find(c => c.isMovingCard);
+  const insertPos = isNaN(targetIndex) 
+    ? otherCards.length 
+    : Math.max(0, Math.min(targetIndex - 1, otherCards.length));
+
+  if (movingCard) {
+    otherCards.splice(insertPos, 0, movingCard);
+  }
+
+  // 重配連續序號
+  otherCards.forEach((c, idx) => {
+    sheet.getRange(c.row, 3).setValue(idx + 1);
+  });
+
+  return jsonResponse({
+    status: "success",
+    message: `已成功將卡片移至【${targetTopic}】第 ${insertPos + 1} 位`
+  });
+}
+
 
 // =============================================================================
-// 🖼️ 圖片儲存模組 (專屬存入「雲端記事牆資料截圖照片」資料夾)
+// 🖼️ 圖片儲存模組 (專屬存入「雲端記事牆資料截圖照片」資料夾，支援 WebP 壓縮格式)
 // =============================================================================
 function saveBase64ImageToDrive(base64Data) {
   const parts = base64Data.split(",");
   const base64String = parts.length > 1 ? parts[1] : parts[0];
+  
+  let mimeType = "image/png";
+  let ext = ".png";
+  if (parts.length > 1 && parts[0].indexOf("image/webp") !== -1) {
+    mimeType = "image/webp";
+    ext = ".webp";
+  } else if (parts.length > 1 && (parts[0].indexOf("image/jpeg") !== -1 || parts[0].indexOf("image/jpg") !== -1)) {
+    mimeType = "image/jpeg";
+    ext = ".jpg";
+  }
+
   const blob = Utilities.newBlob(
     Utilities.base64Decode(base64String),
-    "image/png",
-    "padlet_" + new Date().getTime() + ".png"
+    mimeType,
+    "padlet_" + new Date().getTime() + ext
   );
 
   const targetFolder = DriveApp.getFolderById(PHOTO_FOLDER_ID);

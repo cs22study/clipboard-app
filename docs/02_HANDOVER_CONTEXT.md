@@ -1,8 +1,8 @@
 # 跨 Session 交接文件 (Handover Context)
 
 > **建立時間**：2026-11-12  
-> **最新交接更新**：2026-11-12 16:16 (Hotfix #01 ~ #06 線上維運完成全數驗證通過)  
-> **當前系統版本**：v2.4.0 (PWA 快取：`padlet-wall-app-v2.4`，Git Commit：`8d82c60`)  
+> **最新交接更新**：2026-11-29 21:30 (Phase 4 全新功能模組開發完成驗證上線)  
+> **當前系統版本**：v2.5.0 (PWA 快取：`padlet-wall-app-v2.5`)  
 > **適用場景**：新開對話視窗 (Fresh Session) 啟動、換機交接、切換 Google 帳號或維運交棒時閱讀。  
 > **核心目標**：3 分鐘內完整對齊技術環境狀態，免除摸索與上下文重新理解成本。
 
@@ -17,7 +17,7 @@
 | **正式生產站 (Pages)**| 雲端記事牆 APP (Padlet) | https://cs22study.github.io/clipboard-app/ |
 | **後端 GAS Web App** | 線上筆記資料速記APP (API) | `https://script.google.com/macros/s/AKfycbznuGd3oq8QhzY4av8deOdNUS-f9b-r_fDqMPZl0DnXIIOEd4Ca5KlfqPZGlJmsVqM10g/exec` |
 | **GAS 專案 ID** | Script ID | `1zmlLmbBDvjjds0KKQXogsL0VxL52Jjprj6dTBQzuZ1SCXMl5vikyDbZf` |
-| **目前生產部署版本** | Deployment ID (Version @6) | `AKfycbznuGd3oq8QhzY4av8deOdNUS-f9b-r_fDqMPZl0DnXIIOEd4Ca5KlfqPZGlJmsVqM10g` |
+| **目前生產部署版本** | Deployment ID (Version @8) | `AKfycbznuGd3oq8QhzY4av8deOdNUS-f9b-r_fDqMPZl0DnXIIOEd4Ca5KlfqPZGlJmsVqM10g` |
 | **主專案雲端資料夾** | 線上筆記資料速記APP | ID: `14LNISHVvM8h5oaVx4bKbTgnNcRqeQcmW` |
 | **截圖照片專用資料夾** | 雲端記事牆資料截圖照片 | ID: `15Bo8djCeOuhexWLi-6sjr5uqmfk7IFfN` |
 | **資料庫 Google 試算表**| 雲端記事牆APP_Padlet資料庫 | ID: `1n33bBAwBLvEuikyr0wRgWww8wsK5yYW33hcLYj7-STM` |

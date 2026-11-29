@@ -192,6 +192,52 @@
   { "action": "renameTopic", "username": "xiesong", "oldTopic": "舊主題", "newTopic": "新主題" }
   ```
 
+#### `archiveTopic` - 封存並隱藏主題欄位 (Phase 4)
+- **Payload**:
+  ```json
+  { "action": "archiveTopic", "sheetName": "Cards_xiesong", "topic": "已完成專案" }
+  ```
+- **Response**:
+  ```json
+  { "status": "success", "message": "已成功封存並隱藏主題【已完成專案】", "archivedTopics": ["已完成專案"] }
+  ```
+
+#### `unarchiveTopic` - 解除封存並還原主題欄位 (Phase 4)
+- **Payload**:
+  ```json
+  { "action": "unarchiveTopic", "sheetName": "Cards_xiesong", "topic": "已完成專案" }
+  ```
+- **Response**:
+  ```json
+  { "status": "success", "message": "已成功解除封存主題【已完成專案】並還原至看板", "archivedTopics": [] }
+  ```
+
+#### `getArchivedTopics` - 取得已封存主題清單 (Phase 4)
+- **Payload**:
+  ```json
+  { "action": "getArchivedTopics", "sheetName": "Cards_xiesong" }
+  ```
+- **Response**:
+  ```json
+  { "status": "success", "archivedTopics": ["專案A", "舊主題B"] }
+  ```
+
+#### `moveCard` - HTML5 拖曳跨欄或同欄重排 (Phase 4)
+- **Payload**:
+  ```json
+  {
+    "action": "moveCard",
+    "sheetName": "Cards_xiesong",
+    "id": "uuid-1234-5678",
+    "targetTopic": "進行中主題",
+    "targetIndex": 2
+  }
+  ```
+- **Response**:
+  ```json
+  { "status": "success", "message": "已成功將卡片移至【進行中主題】第 2 位" }
+  ```
+
 ---
 
 ### 2.3 管理員特權與災難還原類

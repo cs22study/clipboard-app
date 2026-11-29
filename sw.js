@@ -1,4 +1,4 @@
-const CACHE_NAME = 'padlet-wall-app-v2.4';
+const CACHE_NAME = 'padlet-wall-app-v2.5';
 const urlsToCache = [
   './',
   './index.html',
