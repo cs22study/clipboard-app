@@ -20,7 +20,7 @@
 | **B** | `topic` | 主題名稱 | String | 是 | `工作記錄` | 所屬 Padlet 瀑布流欄位分類 |
 | **C** | `title` | 記事標題 | String | 是 | `晨會重點摘要` | 卡片主標題 (XSS 安全過濾) |
 | **D** | `content` | 記事內容 | String | 否 | `今天討論 Q4 目標...` | 筆記詳細內文，支援多行換行 |
-| **E** | `img_url` | 截圖圖片網址 | String | 否 | `https://lh3.googleusercontent.com/d/1XyZ...` | Google 全球 CDN 圖片直連連結 |
+| **F** | `image_url` | 截圖圖片網址 | String | 否 | `https://lh3...` 或 `["https://...","https://..."]` | 單圖為 CDN 網址字串；2～10 張圖為 JSON 陣列字串（上限 10 張） |
 | **F** | `tags` | 標籤分類 | String | 否 | `會議,專案,Q4` | 逗號分隔標籤清單 |
 | **G** | `password` | 刪除保護密碼 | String | 否 | `1234` | 建立時設定之保護 PIN (伺服器端比對) |
 | **H** | `order` | 排序序號 | Number | 是 | `1`, `2`, `10` | 欄位內排序權重 (越小越靠前) |
@@ -115,39 +115,58 @@
   { "success": true, "data": [ { "id": "card_xxx", "topic": "工作", "title": "...", ... } ] }
   ```
 
-#### `createPost` - 建立新筆記 (支援圖文與便條紙顏色)
+#### `createPost` - 建立新筆記 (支援圖文、多圖至多 10 張與便條紙顏色)
 - **Payload**:
   ```json
   {
     "action": "createPost",
-    "username": "xiesong",
+    "sheetName": "Cards_xiesong",
     "topic": "專案靈感",
     "title": "新架構評估",
     "content": "評估 Hub-and-Spoke 效益",
-    "base64Image": "data:image/png;base64,iVBORw0KG...",
-    "tags": "架構,AI",
-    "password": "1234",
-    "color": "yellow"
+    "images": ["data:image/webp;base64,...", "https://lh3.googleusercontent.com/d/..."],
+    "pin": "1234",
+    "isPinned": false,
+    "bgColor": "#FFFFFF"
   }
   ```
+  > 向下相容舊版單圖欄位 `"image": "data:image/..."`。`images` 陣列上限為 10 張，元素可為 Base64 Data URL 或已上傳之 `https://` 網址。
 - **Response**:
   ```json
-  { "success": true, "data": { "id": "card_1794451999999", "img_url": "https://lh3..." } }
+  {
+    "status": "success",
+    "message": "新增成功",
+    "cardId": "uuid-...",
+    "imageUrl": "https://lh3.googleusercontent.com/d/...",
+    "imageUrls": ["https://lh3.googleusercontent.com/d/...", "https://lh3.googleusercontent.com/d/..."]
+  }
   ```
 
-#### `updatePost` - 修改筆記內容
+#### `updatePost` - 修改筆記內容 (支援保留、重排、增減多張圖片)
 - **Payload**:
   ```json
   {
     "action": "updatePost",
-    "username": "xiesong",
-    "id": "card_1794451999999",
+    "sheetName": "Cards_xiesong",
+    "id": "uuid-...",
+    "topic": "專案靈感",
     "title": "新標題",
     "content": "新內文",
-    "tags": "新標籤",
-    "color": "blue",
-    "password": "1234"
+    "images": ["https://lh3.googleusercontent.com/d/existing...", "data:image/webp;base64,..."],
+    "isPinned": true,
+    "bgColor": "#E1F5FE"
   }
+  ```
+  > 若傳入 `images`（最多 10 筆，可傳空陣列 `[]` 清空圖片），後端將依序保留既有 `https://` 網址並僅上傳新的 Base64 圖片；仍相容舊版 `"image": "REMOVE"` / `"data:image/..."`。
+
+#### `uploadImage` - 單張圖片預先上傳 (供大量圖片分批上傳使用)
+- **Payload**:
+  ```json
+  { "action": "uploadImage", "image": "data:image/webp;base64,...", "index": 0 }
+  ```
+- **Response**:
+  ```json
+  { "status": "success", "url": "https://lh3.googleusercontent.com/d/..." }
   ```
 
 #### `deletePost` - 軟刪除筆記 (需密碼防護)

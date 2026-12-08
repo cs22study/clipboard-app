@@ -3,7 +3,7 @@
 [![GitHub Pages](https://img.shields.io/badge/Deployment-GitHub%20Pages-brightgreen)](https://cs22study.github.io/clipboard-app/)
 [![Backend](https://img.shields.io/badge/Backend-Google%20Apps%20Script-blue)](https://script.google.com/)
 [![Database](https://img.shields.io/badge/Database-Google%20Sheets-success)](https://docs.google.com/spreadsheets/)
-[![Version](https://img.shields.io/badge/Version-v2.5.0-orange)](https://github.com/cs22study/clipboard-app)
+[![Version](https://img.shields.io/badge/Version-v2.6.0-orange)](https://github.com/cs22study/clipboard-app)
 
 > **生產環境線上站台**：[https://cs22study.github.io/clipboard-app/](https://cs22study.github.io/clipboard-app/)  
 > **後端 Web App 端點**：`https://script.google.com/macros/s/AKfycbznuGd3oq8QhzY4av8deOdNUS-f9b-r_fDqMPZl0DnXIIOEd4Ca5KlfqPZGlJmsVqM10g/exec`  
@@ -17,7 +17,8 @@
 - 📌 **Padlet 貨架瀑布流 (Shelf Columns)**：主題橫向自由擴充滾動、卡片直向自動堆疊排列。
 - 📦 **主題封存與隱藏管理 (Topic Archiving)**：可將已完成主題封存隱藏，避免看板水平無限延伸，並提供專屬封存管理彈窗一鍵解封復原。
 - 📋 **卡片複製與快速貼文 (Duplicate Note)**：支援一鍵複製主題、標題、內文與卡片底色，極速新增延伸筆記，省去重複輸入。
-- 🖼️ **同主題圖片輪播燈箱 (Lightbox Carousel)**：全螢幕預覽支援鍵盤（左右箭頭、ESC）與左右導覽按鈕，順暢瀏覽同主題所有貼圖。
+- 🖼️ **單貼文多圖上傳與相簿燈箱 (最多 10 張)**：支援多選檔案、拖曳檔案與 `Ctrl + V` 貼上至多 10 張圖片，預覽區可調序與單張移除，卡片自動以拼貼相簿呈現並串接燈箱縮圖輪播。
+- 🖼️ **同主題圖片輪播燈箱 (Lightbox Carousel)**：全螢幕預覽支援鍵盤（左右箭頭、ESC）、縮圖條跳轉與左右導覽按鈕，順暢瀏覽同主題所有貼圖。
 - 🖐️ **HTML5 原生拖曳排序 (Drag & Drop)**：直覺拖拉卡片進行同主題上下排序調換或跨主題拖移分類，流暢即時反饋。
 - ⚡ **前端 Canvas WebP 智慧壓縮**：自動等比縮圖（最大 1600px）並轉為 WebP 格式（品質 0.85），大幅縮減 90% 傳輸體積與 Google Drive 容量。
 - 🔍 **即時模糊搜尋與標籤快篩**：即時高亮關鍵字（`<mark>`），支援 `#tag` 標籤點擊快篩，資訊檢索零秒差。

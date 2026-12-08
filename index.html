@@ -526,6 +526,69 @@
         }
         .card-img:hover { opacity: 0.92; }
 
+        /* 多圖瀑布流相簿網格 (最多 10 張) */
+        .card-img-gallery {
+            position: relative;
+            display: grid;
+            gap: 4px;
+            margin: 6px 0 10px 0;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+        .card-img-gallery.count-2 { grid-template-columns: repeat(2, 1fr); }
+        .card-img-gallery.count-3 { grid-template-columns: repeat(2, 1fr); }
+        .card-img-gallery.count-4,
+        .card-img-gallery.count-many { grid-template-columns: repeat(2, 1fr); }
+        .card-gallery-item {
+            position: relative;
+            width: 100%;
+            height: 112px;
+            overflow: hidden;
+            cursor: pointer;
+            background: #ECEFF1;
+        }
+        .card-img-gallery.count-2 .card-gallery-item { height: 132px; }
+        .card-img-gallery.count-3 .card-gallery-item:first-child {
+            grid-column: span 2;
+            height: 145px;
+        }
+        .card-gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .card-gallery-item:hover img {
+            opacity: 0.92;
+            transform: scale(1.03);
+        }
+        .card-gallery-more-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.56);
+            color: #FFFFFF;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.5px;
+        }
+        .card-gallery-count-pill {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(0, 0, 0, 0.62);
+            color: #FFFFFF;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
         .card-content {
             font-size: 0.91rem;
             line-height: 1.55;
@@ -669,34 +732,111 @@
         .preview-box {
             width: 100%;
             min-height: 110px;
-            max-height: 190px;
+            max-height: 280px;
             border: 2px dashed var(--border);
             border-radius: var(--radius-sm);
-            display: flex;
-            align-items: center;
-            justify-content: center;
             color: var(--text-sub);
             font-size: 0.85rem;
             position: relative;
-            overflow: hidden;
+            overflow-y: auto;
             margin-top: 8px;
+            padding: 10px;
             background: #FAFAFA;
+            transition: border-color 0.2s, background 0.2s;
         }
-        .preview-box img {
-            max-width: 100%;
-            max-height: 170px;
-            border-radius: 4px;
+        .preview-box.is-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 16px;
         }
-        .preview-remove-btn {
+        .preview-box.drag-over {
+            border-color: var(--primary);
+            background: #E8F5E9;
+        }
+        .image-count-badge {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            background: var(--primary-light);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .multi-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        @media (max-width: 480px) {
+            .multi-preview-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .preview-thumb-card {
+            position: relative;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: #FFFFFF;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .preview-thumb-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .preview-thumb-index {
             position: absolute;
-            top: 6px; right: 6px;
-            background: rgba(0,0,0,0.65);
-            color: #FFF;
+            top: 4px;
+            left: 4px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #FFFFFF;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 8px;
+        }
+        .preview-thumb-actions {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            display: flex;
+            gap: 3px;
+        }
+        .preview-thumb-btn {
+            background: rgba(0, 0, 0, 0.68);
+            color: #FFFFFF;
             border: none;
             border-radius: 50%;
-            width: 26px; height: 26px;
+            width: 22px;
+            height: 22px;
             cursor: pointer;
+            font-size: 0.68rem;
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background 0.15s;
+        }
+        .preview-thumb-btn:hover { background: var(--primary); }
+        .preview-thumb-btn.btn-remove:hover { background: var(--danger); }
+        .preview-thumb-meta {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.62);
+            color: #E8F5E9;
+            font-size: 0.64rem;
+            padding: 2px 4px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .modal-footer {
             display: flex;
@@ -809,6 +949,31 @@
             color: #90A4AE;
             font-size: 0.82rem;
             font-weight: 600;
+        }
+        .lightbox-thumbs {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            max-width: 86vw;
+            overflow-x: auto;
+            padding: 4px 6px;
+        }
+        .lightbox-thumb-item {
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            object-fit: cover;
+            cursor: pointer;
+            opacity: 0.55;
+            border: 2px solid transparent;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+        .lightbox-thumb-item:hover { opacity: 0.85; }
+        .lightbox-thumb-item.active {
+            opacity: 1;
+            border-color: #66BB6A;
+            transform: scale(1.06);
         }
         .lightbox-nav-btn {
             position: absolute;
@@ -1060,11 +1225,17 @@
             </div>
 
             <div class="form-group">
-                <label>附圖 (可選，支援截圖 Ctrl+V 貼上)</label>
-                <input type="file" id="newCardFileInput" accept="image/*" style="display: none;">
-                <button class="btn btn-outline" id="btnSelectNewImage" style="width: 100%;">📸 選擇相片 / 開啟相機</button>
-                <div class="preview-box" id="newCardPreviewBox">
-                    <span>支援點選按鈕選圖或按 Ctrl+V 貼上截圖</span>
+                <label style="display:flex; align-items:center; justify-content:space-between;">
+                    <span>附圖（可選，支援多選、拖曳或 Ctrl+V 貼上）</span>
+                    <span class="image-count-badge" id="newCardImageCount">0 / 10 張</span>
+                </label>
+                <input type="file" id="newCardFileInput" accept="image/*" multiple style="display: none;">
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-outline" id="btnSelectNewImage" style="flex: 1;">📸 選擇相片 / 新增圖片 (可多選)</button>
+                    <button type="button" class="btn btn-outline" id="btnClearNewImages" style="color: var(--danger); display: none;">🗑️ 清空</button>
+                </div>
+                <div class="preview-box is-empty" id="newCardPreviewBox">
+                    <span>支援點選按鈕多選圖片、拖曳檔案至此，或按 Ctrl+V 貼上截圖（最多 10 張）</span>
                 </div>
             </div>
             <div class="form-group">
@@ -1115,13 +1286,16 @@
             </div>
 
             <div class="form-group">
-                <label>圖片調整</label>
-                <input type="file" id="editCardFileInput" accept="image/*" style="display: none;">
+                <label style="display:flex; align-items:center; justify-content:space-between;">
+                    <span>圖片管理（支援新增、排序或移除）</span>
+                    <span class="image-count-badge" id="editCardImageCount">0 / 10 張</span>
+                </label>
+                <input type="file" id="editCardFileInput" accept="image/*" multiple style="display: none;">
                 <div style="display: flex; gap: 8px;">
-                    <button class="btn btn-outline" id="btnReplaceImage" style="flex: 1;">🔄 更換圖片</button>
-                    <button class="btn btn-outline" id="btnRemoveImage" style="flex: 1; color: var(--danger);">🗑️ 移除現有圖片</button>
+                    <button type="button" class="btn btn-outline" id="btnReplaceImage" style="flex: 1;">📸 新增圖片 (可多選)</button>
+                    <button type="button" class="btn btn-outline" id="btnRemoveImage" style="color: var(--danger);">🗑️ 全部移除</button>
                 </div>
-                <div class="preview-box" id="editCardPreviewBox"></div>
+                <div class="preview-box is-empty" id="editCardPreviewBox"></div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" onclick="closeAllModals()">取消</button>
@@ -1279,6 +1453,7 @@
                 <span id="lightboxTitleText"></span>
                 <span id="lightboxCounter" class="lightbox-counter">1 / 1</span>
             </div>
+            <div class="lightbox-thumbs" id="lightboxThumbs"></div>
         </div>
         <button type="button" class="lightbox-nav-btn lightbox-next" id="btnLightboxNext" onclick="navigateLightbox(1); event.stopPropagation();" title="下一張 (鍵盤 →)">›</button>
         <button type="button" class="lightbox-close-btn" onclick="closeLightbox();" title="關閉 (Esc 鍵)">✖</button>
@@ -1297,11 +1472,12 @@
         let loggedInAccount = null; // 儲存已登入的使用者帳號資訊
         let currentViewMode = 'public'; // 當前檢視模式：'public' (公用首頁) | 'personal' (個人首頁)
         let currentUser = null; // 當前看板操作上下文 { username, displayName, sheetName, role }
+        const MAX_IMAGES_PER_POST = 10;
         let boardTopics = [];
         let boardArchivedTopics = []; // Phase 4: 已封存隱藏的主題清單
         let boardCards = [];
-        let currentNewImageBase64 = null;
-        let currentEditImageState = null;
+        let newCardImages = [];  // [{ id, src, isExisting, meta }]
+        let editCardImages = []; // [{ id, src, isExisting, meta }]
         let selectedNewColor = '#FFFFFF';
         let selectedEditColor = '#FFFFFF';
         let pendingDeleteId = null;
@@ -2032,9 +2208,7 @@
                             cardEl.style.backgroundColor = card.bgColor;
                         }
 
-                        const imgHtml = card.imageUrl 
-                            ? `<img class="card-img" src="${card.imageUrl}" alt="附圖" onclick="openLightboxByCard('${card.id}')" loading="lazy">` 
-                            : '';
+                        const imgHtml = renderCardImageGallery(card);
                         const titleHtml = card.title 
                             ? `<div class="card-title">${highlightKeyword(escapeHtml(card.title), keyword)}</div>` 
                             : '';
@@ -2135,7 +2309,276 @@
         setupColorPalette('newColorPalette', (c) => selectedNewColor = c);
         setupColorPalette('editColorPalette', (c) => selectedEditColor = c);
 
-        // ================= 5. 新增記事邏輯 =================
+        // ================= 5. 新增記事與多圖上傳管理邏輯 (最多 10 張) =================
+        function getCardImages(card) {
+            if (!card) return [];
+            if (Array.isArray(card.imageUrls) && card.imageUrls.length > 0) {
+                return card.imageUrls.filter(Boolean);
+            }
+            if (card.imageUrl) {
+                const raw = String(card.imageUrl).trim();
+                if (raw.startsWith('[')) {
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) return parsed.filter(Boolean);
+                    } catch (e) {}
+                }
+                return [raw];
+            }
+            return [];
+        }
+
+        function renderCardImageGallery(card) {
+            const imgs = getCardImages(card);
+            if (imgs.length === 0) return '';
+            if (imgs.length === 1) {
+                return `<img class="card-img" src="${escapeHtml(imgs[0])}" alt="附圖" onclick="openLightboxByCard('${card.id}', 0)" loading="lazy">`;
+            }
+
+            const displayCount = Math.min(imgs.length, 4);
+            const countClass = imgs.length === 2 ? 'count-2' : (imgs.length === 3 ? 'count-3' : (imgs.length === 4 ? 'count-4' : 'count-many'));
+            let itemsHtml = '';
+            for (let i = 0; i < displayCount; i++) {
+                const moreOverlay = (imgs.length > 4 && i === 3)
+                    ? `<div class="card-gallery-more-overlay">+${imgs.length - 4}</div>`
+                    : '';
+                itemsHtml += `
+                    <div class="card-gallery-item" onclick="openLightboxByCard('${card.id}', ${i})" title="點擊放大瀏覽第 ${i + 1} / ${imgs.length} 張">
+                        <img src="${escapeHtml(imgs[i])}" alt="附圖 ${i + 1}" loading="lazy">
+                        ${moreOverlay}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="card-img-gallery ${countClass}">
+                    <span class="card-gallery-count-pill">🖼️ ${imgs.length} 張</span>
+                    ${itemsHtml}
+                </div>
+            `;
+        }
+
+        function getModalImageContext(mode) {
+            if (mode === 'new') {
+                return {
+                    list: newCardImages,
+                    setList: (arr) => { newCardImages = arr; },
+                    previewBoxId: 'newCardPreviewBox',
+                    countBadgeId: 'newCardImageCount',
+                    clearBtnId: 'btnClearNewImages',
+                    emptyText: '支援點選按鈕多選圖片、拖曳檔案至此，或按 Ctrl+V 貼上截圖（最多 10 張）'
+                };
+            }
+            return {
+                list: editCardImages,
+                setList: (arr) => { editCardImages = arr; },
+                previewBoxId: 'editCardPreviewBox',
+                countBadgeId: 'editCardImageCount',
+                clearBtnId: 'btnRemoveImage',
+                emptyText: '目前無附圖（可點選上方按鈕多選、拖曳檔案或 Ctrl+V 貼上，最多 10 張）'
+            };
+        }
+
+        function renderImagePreviewGrid(mode) {
+            const ctx = getModalImageContext(mode);
+            const list = ctx.list;
+            const previewEl = document.getElementById(ctx.previewBoxId);
+            const countEl = document.getElementById(ctx.countBadgeId);
+            const clearBtn = document.getElementById(ctx.clearBtnId);
+
+            if (countEl) countEl.innerText = `${list.length} / ${MAX_IMAGES_PER_POST} 張`;
+            if (clearBtn) clearBtn.style.display = list.length > 0 ? 'inline-flex' : 'none';
+            if (!previewEl) return;
+
+            if (list.length === 0) {
+                previewEl.classList.add('is-empty');
+                previewEl.innerHTML = `<span>${ctx.emptyText}</span>`;
+                return;
+            }
+
+            previewEl.classList.remove('is-empty');
+            let html = '<div class="multi-preview-grid">';
+            list.forEach((item, idx) => {
+                const badgeText = idx === 0 ? '#1 封面' : `#${idx + 1}`;
+                const metaText = item.meta
+                    ? `⚡ ${item.meta.format} ${formatBytes(item.meta.compressedSize)} (-${item.meta.savings}%)`
+                    : (item.isExisting ? '☁️ 已上傳圖片' : '🖼️ 待上傳圖片');
+
+                html += `
+                    <div class="preview-thumb-card">
+                        <img src="${escapeHtml(item.src)}" alt="預覽 ${idx + 1}">
+                        <span class="preview-thumb-index">${badgeText}</span>
+                        <div class="preview-thumb-actions">
+                            ${idx > 0 ? `<button type="button" class="preview-thumb-btn" title="往前移動" onclick="moveModalImage('${mode}', ${idx}, -1)">◀</button>` : ''}
+                            ${idx < list.length - 1 ? `<button type="button" class="preview-thumb-btn" title="往後移動" onclick="moveModalImage('${mode}', ${idx}, 1)">▶</button>` : ''}
+                            <button type="button" class="preview-thumb-btn btn-remove" title="移除此圖片" onclick="removeModalImage('${mode}', ${idx})">✕</button>
+                        </div>
+                        <div class="preview-thumb-meta">${metaText}</div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            previewEl.innerHTML = html;
+        }
+
+        window.removeModalImage = function(mode, index) {
+            const ctx = getModalImageContext(mode);
+            ctx.list.splice(index, 1);
+            renderImagePreviewGrid(mode);
+        };
+
+        window.moveModalImage = function(mode, index, delta) {
+            const ctx = getModalImageContext(mode);
+            const targetIdx = index + delta;
+            if (targetIdx < 0 || targetIdx >= ctx.list.length) return;
+            const temp = ctx.list[index];
+            ctx.list[index] = ctx.list[targetIdx];
+            ctx.list[targetIdx] = temp;
+            renderImagePreviewGrid(mode);
+        };
+
+        window.clearModalImages = function(mode) {
+            const ctx = getModalImageContext(mode);
+            ctx.setList([]);
+            renderImagePreviewGrid(mode);
+        };
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (evt) => resolve(evt.target.result);
+                reader.onerror = () => reject(new Error('檔案讀取失敗'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function addImagesToModal(mode, fileList) {
+            const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+            if (files.length === 0) {
+                showToast('請選擇有效的圖片檔案', 'error');
+                return;
+            }
+
+            const ctx = getModalImageContext(mode);
+            const remaining = MAX_IMAGES_PER_POST - ctx.list.length;
+            if (remaining <= 0) {
+                showToast(`每則貼文最多僅能上傳 ${MAX_IMAGES_PER_POST} 張圖片！`, 'error');
+                return;
+            }
+
+            let targetFiles = files;
+            if (files.length > remaining) {
+                targetFiles = files.slice(0, remaining);
+                showToast(`已達 ${MAX_IMAGES_PER_POST} 張上限，僅載入前 ${remaining} 張圖片`, 'info');
+            }
+
+            const previewEl = document.getElementById(ctx.previewBoxId);
+            if (previewEl) {
+                previewEl.classList.add('is-empty');
+                previewEl.innerHTML = `<span style="color:var(--primary);">⚡ 智慧 WebP 壓縮處理中 (0 / ${targetFiles.length})...</span>`;
+            }
+
+            for (let i = 0; i < targetFiles.length; i++) {
+                const file = targetFiles[i];
+                if (previewEl) {
+                    previewEl.innerHTML = `<span style="color:var(--primary);">⚡ 智慧 WebP 壓縮處理中 (${i + 1} / ${targetFiles.length})...</span>`;
+                }
+                try {
+                    const result = await compressImageToWebP(file);
+                    ctx.list.push({
+                        id: 'img_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+                        src: result.base64,
+                        isExisting: false,
+                        meta: {
+                            originalSize: result.originalSize,
+                            compressedSize: result.compressedSize,
+                            savings: result.savings,
+                            format: result.format,
+                            dimensions: result.dimensions
+                        }
+                    });
+                } catch (err) {
+                    console.error('壓縮失敗，改用原圖', err);
+                    try {
+                        const rawUrl = await readFileAsDataUrl(file);
+                        ctx.list.push({
+                            id: 'img_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+                            src: rawUrl,
+                            isExisting: false,
+                            meta: null
+                        });
+                    } catch (readErr) {
+                        showToast(`第 ${i + 1} 張圖片讀取失敗`, 'error');
+                    }
+                }
+            }
+
+            renderImagePreviewGrid(mode);
+        }
+
+        function bindModalImageDropzone(previewBoxId, mode) {
+            const box = document.getElementById(previewBoxId);
+            if (!box) return;
+            box.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                box.classList.add('drag-over');
+            });
+            box.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                box.classList.remove('drag-over');
+            });
+            box.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                box.classList.remove('drag-over');
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    addImagesToModal(mode, e.dataTransfer.files);
+                }
+            });
+        }
+        bindModalImageDropzone('newCardPreviewBox', 'new');
+        bindModalImageDropzone('editCardPreviewBox', 'edit');
+
+        async function prepareImagesForUpload(imageItems) {
+            if (!imageItems || imageItems.length === 0) return [];
+            const newBase64Items = imageItems.filter(item => !item.isExisting && item.src && item.src.indexOf('data:image') !== -1);
+            const totalBase64Bytes = newBase64Items.reduce((sum, item) => sum + item.src.length, 0);
+
+            // 若新圖總傳輸量小於 2.5MB，單次原子請求最快；若超過則自動逐張預上傳避免單次請求過大
+            if (totalBase64Bytes <= 2.5 * 1024 * 1024) {
+                return imageItems.map(item => item.src);
+            }
+
+            const finalUrls = [];
+            let uploadedIdx = 0;
+            for (let i = 0; i < imageItems.length; i++) {
+                const item = imageItems[i];
+                if (item.isExisting || (item.src && item.src.indexOf('http') === 0)) {
+                    finalUrls.push(item.src);
+                    continue;
+                }
+                uploadedIdx++;
+                loadingText.innerText = `上傳圖片中 (${uploadedIdx} / ${newBase64Items.length})...`;
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'uploadImage',
+                        image: item.src,
+                        index: i
+                    })
+                });
+                const result = await res.json();
+                if (result.status !== 'success' || !result.url) {
+                    throw new Error(result.message || `第 ${uploadedIdx} 張圖片上傳失敗`);
+                }
+                finalUrls.push(result.url);
+            }
+            return finalUrls;
+        }
+
         window.openNewCardModal = function(defaultTopic) {
             const select = document.getElementById('newCardTopicSelect');
             select.innerHTML = '';
@@ -2164,8 +2607,9 @@
                 d.classList.toggle('active', d.dataset.color === '#FFFFFF');
             });
 
-            currentNewImageBase64 = null;
-            document.getElementById('newCardPreviewBox').innerHTML = '<span>支援點選按鈕選圖或按 Ctrl+V 貼上截圖</span>';
+            newCardImages = [];
+            document.getElementById('newCardFileInput').value = '';
+            renderImagePreviewGrid('new');
 
             document.getElementById('modalNewCard').classList.add('show');
         };
@@ -2187,25 +2631,31 @@
         };
 
         document.getElementById('btnSelectNewImage').onclick = () => document.getElementById('newCardFileInput').click();
-        document.getElementById('newCardFileInput').onchange = (e) => handleFilePick(e.target.files[0], 'newCardPreviewBox', (b64) => currentNewImageBase64 = b64);
+        document.getElementById('newCardFileInput').onchange = (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                addImagesToModal('new', e.target.files);
+                e.target.value = '';
+            }
+        };
+        document.getElementById('btnClearNewImages').onclick = () => clearModalImages('new');
 
         window.addEventListener('paste', (e) => {
             const isNewModalOpen = document.getElementById('modalNewCard').classList.contains('show');
             const isEditModalOpen = document.getElementById('modalEditCard').classList.contains('show');
             if (!isNewModalOpen && !isEditModalOpen) return;
 
-            const items = e.clipboardData.items;
+            const items = (e.clipboardData && e.clipboardData.items) ? e.clipboardData.items : [];
+            const pastedFiles = [];
             for (let i = 0; i < items.length; i++) {
                 if (items[i].type.indexOf('image') !== -1) {
                     const file = items[i].getAsFile();
-                    if (isNewModalOpen) {
-                        handleFilePick(file, 'newCardPreviewBox', (b64) => currentNewImageBase64 = b64);
-                    } else if (isEditModalOpen) {
-                        handleFilePick(file, 'editCardPreviewBox', (b64) => currentEditImageState = b64);
-                    }
-                    showToast('已貼上剪貼簿圖片！');
-                    break;
+                    if (file) pastedFiles.push(file);
                 }
+            }
+            if (pastedFiles.length > 0) {
+                e.preventDefault();
+                addImagesToModal(isNewModalOpen ? 'new' : 'edit', pastedFiles);
+                showToast(`已貼上 ${pastedFiles.length} 張剪貼簿圖片！`);
             }
         });
 
@@ -2272,53 +2722,6 @@
             return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
         }
 
-        async function handleFilePick(file, previewBoxId, callback) {
-            if (!file) return;
-            const previewEl = document.getElementById(previewBoxId);
-            if (previewEl) previewEl.innerHTML = '<span style="color:var(--primary);">⚡ 智慧 WebP 壓縮中...</span>';
-
-            try {
-                const result = await compressImageToWebP(file);
-                callback(result.base64);
-
-                const origStr = formatBytes(result.originalSize);
-                const compStr = formatBytes(result.compressedSize);
-
-                if (previewEl) {
-                    previewEl.innerHTML = `
-                        <img src="${result.base64}" alt="預覽">
-                        <button type="button" class="preview-remove-btn" onclick="clearPreview('${previewBoxId}')">✕</button>
-                        <div style="position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none;">
-                            <span class="compress-badge">⚡ ${result.format} 壓縮: ${origStr} ➔ ${compStr} (-${result.savings}%)</span>
-                        </div>
-                    `;
-                }
-            } catch (e) {
-                console.error('壓縮失敗，改用原圖', e);
-                const reader = new FileReader();
-                reader.onload = (evt) => {
-                    callback(evt.target.result);
-                    if (previewEl) {
-                        previewEl.innerHTML = `
-                            <img src="${evt.target.result}" alt="預覽">
-                            <button type="button" class="preview-remove-btn" onclick="clearPreview('${previewBoxId}')">✕</button>
-                        `;
-                    }
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        window.clearPreview = function(previewBoxId) {
-            if (previewBoxId === 'newCardPreviewBox') {
-                currentNewImageBase64 = null;
-                document.getElementById(previewBoxId).innerHTML = '<span>已移除圖片</span>';
-            } else if (previewBoxId === 'editCardPreviewBox') {
-                currentEditImageState = 'REMOVE';
-                document.getElementById(previewBoxId).innerHTML = '<span style="color:var(--danger)">已排程移除圖片</span>';
-            }
-        };
-
         // 提交新增
         document.getElementById('btnSubmitNewCard').onclick = async () => {
             const customInput = document.getElementById('newCardCustomTopic');
@@ -2330,15 +2733,17 @@
             const pin = document.getElementById('newCardPin').value.trim();
             const isPinned = document.getElementById('newCardIsPinned').checked;
 
-            if (!content && !currentNewImageBase64) {
+            if (!content && newCardImages.length === 0) {
                 showToast('請至少輸入文字內容或附帶圖片', 'error');
                 return;
             }
 
             showLoading('發布上傳中...');
-            closeAllModals();
 
             try {
+                const preparedImages = await prepareImagesForUpload(newCardImages);
+                loadingText.innerText = '寫入記事資料中...';
+
                 const res = await fetch(GAS_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2348,7 +2753,7 @@
                         topic: topic,
                         title: title,
                         content: content,
-                        image: currentNewImageBase64,
+                        images: preparedImages,
                         pin: pin,
                         isPinned: isPinned,
                         bgColor: selectedNewColor
@@ -2356,6 +2761,7 @@
                 });
                 const result = await res.json();
                 if (result.status === 'success') {
+                    closeAllModals();
                     showToast('✅ 記事發布成功！', 'success');
                     await loadBoardData();
                 } else {
@@ -2363,7 +2769,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                showToast('網路連線失敗', 'error');
+                showToast('❌ 上傳或連線失敗：' + (err.message || '請稍後再試'), 'error');
             } finally {
                 hideLoading();
             }
@@ -2548,20 +2954,26 @@
                 d.classList.toggle('active', d.dataset.color === selectedEditColor);
             });
 
-            currentEditImageState = null;
-            const preview = document.getElementById('editCardPreviewBox');
-            if (card.imageUrl) {
-                preview.innerHTML = `<img src="${card.imageUrl}" alt="附圖">`;
-            } else {
-                preview.innerHTML = '<span>目前無附圖</span>';
-            }
+            editCardImages = getCardImages(card).map((url, idx) => ({
+                id: 'exist_' + idx + '_' + Date.now(),
+                src: url,
+                isExisting: true,
+                meta: null
+            }));
+            document.getElementById('editCardFileInput').value = '';
+            renderImagePreviewGrid('edit');
 
             document.getElementById('modalEditCard').classList.add('show');
         };
 
         document.getElementById('btnReplaceImage').onclick = () => document.getElementById('editCardFileInput').click();
-        document.getElementById('editCardFileInput').onchange = (e) => handleFilePick(e.target.files[0], 'editCardPreviewBox', (b64) => currentEditImageState = b64);
-        document.getElementById('btnRemoveImage').onclick = () => clearPreview('editCardPreviewBox');
+        document.getElementById('editCardFileInput').onchange = (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                addImagesToModal('edit', e.target.files);
+                e.target.value = '';
+            }
+        };
+        document.getElementById('btnRemoveImage').onclick = () => clearModalImages('edit');
 
         document.getElementById('btnSubmitEditCard').onclick = async () => {
             const id = document.getElementById('editCardId').value;
@@ -2570,10 +2982,17 @@
             const content = document.getElementById('editCardContent').value.trim();
             const isPinned = document.getElementById('editCardIsPinned').checked;
 
+            if (!content && editCardImages.length === 0) {
+                showToast('記事內容與附圖不可同時為空', 'error');
+                return;
+            }
+
             showLoading('儲存修改中...');
-            closeAllModals();
 
             try {
+                const preparedImages = await prepareImagesForUpload(editCardImages);
+                loadingText.innerText = '同步寫入修改中...';
+
                 const res = await fetch(GAS_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2584,20 +3003,21 @@
                         topic: topic,
                         title: title,
                         content: content,
-                        image: currentEditImageState,
+                        images: preparedImages,
                         isPinned: isPinned,
                         bgColor: selectedEditColor
                     })
                 });
                 const result = await res.json();
                 if (result.status === 'success') {
+                    closeAllModals();
                     showToast('修改已儲存！', 'success');
                     await loadBoardData();
                 } else {
                     showToast('儲存失敗：' + result.message, 'error');
                 }
             } catch (err) {
-                showToast('網路連線失敗', 'error');
+                showToast('上傳或連線失敗：' + (err.message || '請稍後再試'), 'error');
             } finally {
                 hideLoading();
             }
@@ -2622,7 +3042,15 @@
                     cards.forEach((c, i) => {
                         md += `### ${i + 1}. ${c.title || '無標題'} ${c.isPinned ? '(📌 置頂)' : ''}\n`;
                         md += `- **建立時間**：${c.createdAt}\n`;
-                        if (c.imageUrl) md += `- **圖片**：![附圖](${c.imageUrl})\n`;
+                        const cardImgs = getCardImages(c);
+                        if (cardImgs.length === 1) {
+                            md += `- **圖片**：![附圖](${cardImgs[0]})\n`;
+                        } else if (cardImgs.length > 1) {
+                            md += `- **圖片 (${cardImgs.length} 張)**：\n`;
+                            cardImgs.forEach((imgUrl, imgIdx) => {
+                                md += `  - ![附圖 ${imgIdx + 1}](${imgUrl})\n`;
+                            });
+                        }
                         md += `\n${c.content}\n\n---\n\n`;
                     });
                 }
@@ -2752,10 +3180,12 @@
                     }
                     let html = '';
                     trash.forEach(item => {
+                        const imgCount = Array.isArray(item.imageUrls) ? item.imageUrls.length : (item.imageUrl ? 1 : 0);
+                        const imgBadge = imgCount > 0 ? ` <span style="font-size:0.74rem;color:#2E7D32;">(🖼️ ${imgCount} 張)</span>` : '';
                         html += `
                             <div class="trash-item">
                                 <div class="trash-item-info">
-                                    <div class="trash-item-title">[${escapeHtml(item.topic)}] ${escapeHtml(item.title || item.content.substring(0, 15))}</div>
+                                    <div class="trash-item-title">[${escapeHtml(item.topic)}] ${escapeHtml(item.title || item.content.substring(0, 15))}${imgBadge}</div>
                                     <div class="trash-item-sub">刪除時間：${item.deletedAt || '未知'}</div>
                                 </div>
                                 <button class="btn btn-outline" style="padding: 4px 10px; font-size: 0.8rem; color: var(--primary);" onclick="restoreCard('${item.id}')">♻️ 復原</button>
@@ -2884,26 +3314,37 @@
             }, 100);
         };
 
-        // ================= 13. 圖片燈箱同主題輪播模組 (Lightbox Carousel) =================
+        // ================= 13. 圖片燈箱同主題輪播模組 (Lightbox Carousel，支援單卡多圖展平) =================
         let lightboxImages = [];
         let lightboxCurrentIndex = 0;
 
-        window.openLightboxByCard = function(cardId) {
+        window.openLightboxByCard = function(cardId, imgIndex = 0) {
             const currentCard = boardCards.find(c => c.id === cardId);
-            if (!currentCard || !currentCard.imageUrl) return;
+            if (!currentCard) return;
+            const currentImgs = getCardImages(currentCard);
+            if (currentImgs.length === 0) return;
 
             const topic = currentCard.topic;
-            // 收集相同主題下所有包含附圖的卡片
-            lightboxImages = boardCards
-                .filter(c => c.topic === topic && c.imageUrl)
-                .map(c => ({
-                    id: c.id,
-                    url: c.imageUrl,
-                    title: c.title || (c.content ? c.content.substring(0, 25) : '無標題'),
-                    topic: c.topic
-                }));
+            // 收集相同主題下所有卡片的所有附圖（依卡片順序與圖片順序展開）
+            lightboxImages = [];
+            boardCards
+                .filter(c => c.topic === topic)
+                .forEach(c => {
+                    const imgs = getCardImages(c);
+                    const baseTitle = c.title || (c.content ? c.content.substring(0, 25) : '無標題');
+                    imgs.forEach((url, idx) => {
+                        lightboxImages.push({
+                            id: c.id,
+                            imgIndex: idx,
+                            cardTotal: imgs.length,
+                            url: url,
+                            title: imgs.length > 1 ? `${baseTitle} (圖 ${idx + 1}/${imgs.length})` : baseTitle,
+                            topic: c.topic
+                        });
+                    });
+                });
 
-            lightboxCurrentIndex = lightboxImages.findIndex(item => item.id === cardId);
+            lightboxCurrentIndex = lightboxImages.findIndex(item => item.id === cardId && item.imgIndex === imgIndex);
             if (lightboxCurrentIndex === -1) lightboxCurrentIndex = 0;
 
             updateLightboxDisplay();
@@ -2911,15 +3352,30 @@
         };
 
         window.openLightbox = function(url) {
-            const found = boardCards.find(c => c.imageUrl === url);
-            if (found) {
-                openLightboxByCard(found.id);
+            let foundCard = null;
+            let foundIdx = 0;
+            for (const c of boardCards) {
+                const idx = getCardImages(c).indexOf(url);
+                if (idx !== -1) {
+                    foundCard = c;
+                    foundIdx = idx;
+                    break;
+                }
+            }
+            if (foundCard) {
+                openLightboxByCard(foundCard.id, foundIdx);
             } else {
-                lightboxImages = [{ id: 'temp', url: url, title: '圖片檢視', topic: '檢視' }];
+                lightboxImages = [{ id: 'temp', imgIndex: 0, cardTotal: 1, url: url, title: '圖片檢視', topic: '檢視' }];
                 lightboxCurrentIndex = 0;
                 updateLightboxDisplay();
                 document.getElementById('lightboxModal').classList.add('show');
             }
+        };
+
+        window.jumpLightboxTo = function(index) {
+            if (index < 0 || index >= lightboxImages.length) return;
+            lightboxCurrentIndex = index;
+            updateLightboxDisplay();
         };
 
         function updateLightboxDisplay() {
@@ -2936,6 +3392,23 @@
 
             const counter = document.getElementById('lightboxCounter');
             if (counter) counter.innerText = `${lightboxCurrentIndex + 1} / ${lightboxImages.length}`;
+
+            const thumbsEl = document.getElementById('lightboxThumbs');
+            if (thumbsEl) {
+                if (lightboxImages.length <= 1) {
+                    thumbsEl.innerHTML = '';
+                    thumbsEl.style.display = 'none';
+                } else {
+                    thumbsEl.style.display = 'flex';
+                    thumbsEl.innerHTML = lightboxImages.map((item, idx) =>
+                        `<img class="lightbox-thumb-item ${idx === lightboxCurrentIndex ? 'active' : ''}" src="${escapeHtml(item.url)}" alt="縮圖 ${idx + 1}" onclick="jumpLightboxTo(${idx})">`
+                    ).join('');
+                    const activeThumb = thumbsEl.querySelector('.lightbox-thumb-item.active');
+                    if (activeThumb && typeof activeThumb.scrollIntoView === 'function') {
+                        activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    }
+                }
+            }
 
             // 控制上一張/下一張按鈕顯示 (若僅一張圖則不顯示切換鍵)
             const btnPrev = document.getElementById('btnLightboxPrev');

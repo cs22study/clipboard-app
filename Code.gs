@@ -23,6 +23,9 @@ const USERS_SHEET_NAME = 'Users_Registry';
 
 // 5. 系統管理設定分頁
 const SETTINGS_SHEET_NAME = 'Admin_Settings';
+
+// 6. 單則貼文最多允許上傳圖片張數
+const MAX_IMAGES_PER_POST = 10;
 // ================================================================
 
 // 13 個完整欄位標題定義
@@ -310,13 +313,15 @@ function handleGetTrashCards(data) {
     const row = rows[i];
     const isDeleted = String(row[9]).toUpperCase() === 'TRUE';
     if (isDeleted) {
+      const imageUrls = parseImageUrls(row[5]);
       trash.push({
         rowIndex: i + 1,
         id: String(row[0]),
         topic: String(row[1] || "未分類"),
         title: String(row[3] || ""),
         content: String(row[4] || ""),
-        imageUrl: String(row[5] || ""),
+        imageUrl: imageUrls[0] || "",
+        imageUrls: imageUrls,
         deletedAt: row[8] ? formatDateTime(row[8]) : ""
       });
     }
@@ -437,6 +442,9 @@ function doPost(e) {
       case "updatePost":
         return handleUpdatePost(payload);
 
+      case "uploadImage":
+        return handleUploadImage(payload);
+
       case "deletePost":
         return handleDeletePost(payload);
 
@@ -518,6 +526,7 @@ function getActiveCards(requestedSheetName) {
       const topic = String(row[1] || "未分類").trim();
       topicSet.add(topic);
 
+      const imageUrls = parseImageUrls(row[5]);
       cards.push({
         rowIndex: i + 1,
         id: String(row[0]),
@@ -525,7 +534,8 @@ function getActiveCards(requestedSheetName) {
         orderIndex: Number(row[2]) || 0,
         title: String(row[3] || ""),
         content: String(row[4] || ""),
-        imageUrl: String(row[5] || ""),
+        imageUrl: imageUrls[0] || "",
+        imageUrls: imageUrls,
         hasPin: Boolean(row[6]),
         createdAt: row[7] ? formatDateTime(row[7]) : "",
         updatedAt: row[8] ? formatDateTime(row[8]) : "",
@@ -554,29 +564,36 @@ function getActiveCards(requestedSheetName) {
   };
 }
 
-// 1. 新增卡片 (支援底色與置頂選項)
+// 1. 新增卡片 (支援底色、置頂與至多 10 張圖片上傳)
 function handleCreatePost(data) {
   const sheet = getTargetSheet(data.sheetName);
   const topic = String(data.topic || "未分類").trim();
   const title = String(data.title || "").trim();
   const content = String(data.content || "").trim();
   const pin = String(data.pin || "").trim();
-  const base64Image = data.image;
   const isPinned = Boolean(data.isPinned);
   const bgColor = String(data.bgColor || "#FFFFFF");
 
-  if (!content && !base64Image) {
+  let rawImages = [];
+  if (Array.isArray(data.images)) {
+    rawImages = data.images;
+  } else if (Array.isArray(data.imageUrls)) {
+    rawImages = data.imageUrls;
+  } else if (data.image) {
+    rawImages = [data.image];
+  }
+  rawImages = rawImages.filter(item => typeof item === "string" && item.trim() !== "");
+
+  if (rawImages.length > MAX_IMAGES_PER_POST) {
+    throw new Error("每則貼文最多僅能上傳 " + MAX_IMAGES_PER_POST + " 張圖片！");
+  }
+
+  if (!content && rawImages.length === 0) {
     throw new Error("請至少輸入記事內容或附帶圖片！");
   }
 
-  let fileUrl = "";
-  if (base64Image && base64Image.indexOf("data:image") !== -1) {
-    try {
-      fileUrl = saveBase64ImageToDrive(base64Image);
-    } catch (imgErr) {
-      Logger.log("圖片儲存過程發生異常：" + imgErr.toString());
-    }
-  }
+  const savedUrls = resolveImagesInput(rawImages);
+  const fileUrlValue = serializeImageUrls(savedUrls);
 
   const existingCards = getActiveCards(data.sheetName).cards.filter(c => c.topic === topic);
   const nextOrderIndex = existingCards.length > 0 
@@ -592,7 +609,7 @@ function handleCreatePost(data) {
     nextOrderIndex,
     title,
     content,
-    fileUrl,
+    fileUrlValue,
     pin,
     now,
     now,
@@ -605,11 +622,13 @@ function handleCreatePost(data) {
   return jsonResponse({
     status: "success",
     message: "新增成功",
-    cardId: newId
+    cardId: newId,
+    imageUrl: savedUrls[0] || "",
+    imageUrls: savedUrls
   });
 }
 
-// 2. 編輯卡片內容 (支援修改底色與置頂)
+// 2. 編輯卡片內容 (支援修改底色、置頂與多圖調整)
 function handleUpdatePost(data) {
   const sheet = getTargetSheet(data.sheetName);
   const id = String(data.id || "").trim();
@@ -627,30 +646,69 @@ function handleUpdatePost(data) {
 
   if (targetRowIndex === -1) throw new Error("找不到指定的卡片");
 
+  const nextContent = data.content !== undefined
+    ? String(data.content).trim()
+    : String(rows[targetRowIndex - 1][4] || "").trim();
+
+  let updatedImageUrls = null;
+
+  if (Array.isArray(data.images) || Array.isArray(data.imageUrls)) {
+    const rawImages = (Array.isArray(data.images) ? data.images : data.imageUrls)
+      .filter(item => typeof item === "string" && item.trim() !== "");
+
+    if (rawImages.length > MAX_IMAGES_PER_POST) {
+      throw new Error("每則貼文最多僅能上傳 " + MAX_IMAGES_PER_POST + " 張圖片！");
+    }
+    if (!nextContent && rawImages.length === 0) {
+      throw new Error("記事內容與附圖不可同時為空！");
+    }
+
+    updatedImageUrls = resolveImagesInput(rawImages);
+    sheet.getRange(targetRowIndex, 6).setValue(serializeImageUrls(updatedImageUrls));
+  } else if (data.image) {
+    if (data.image === "REMOVE") {
+      if (!nextContent) {
+        throw new Error("記事內容與附圖不可同時為空！");
+      }
+      sheet.getRange(targetRowIndex, 6).setValue("");
+      updatedImageUrls = [];
+    } else if (data.image.indexOf("data:image") !== -1) {
+      const newFileUrl = saveBase64ImageToDrive(data.image, 0);
+      sheet.getRange(targetRowIndex, 6).setValue(newFileUrl);
+      updatedImageUrls = [newFileUrl];
+    }
+  }
+
   if (data.topic !== undefined) sheet.getRange(targetRowIndex, 2).setValue(String(data.topic).trim());
   if (data.title !== undefined) sheet.getRange(targetRowIndex, 4).setValue(String(data.title).trim());
   if (data.content !== undefined) sheet.getRange(targetRowIndex, 5).setValue(String(data.content).trim());
   if (data.isPinned !== undefined) sheet.getRange(targetRowIndex, 11).setValue(Boolean(data.isPinned));
   if (data.bgColor !== undefined) sheet.getRange(targetRowIndex, 12).setValue(String(data.bgColor));
 
-  if (data.image) {
-    if (data.image === "REMOVE") {
-      sheet.getRange(targetRowIndex, 6).setValue("");
-    } else if (data.image.indexOf("data:image") !== -1) {
-      try {
-        const newFileUrl = saveBase64ImageToDrive(data.image);
-        sheet.getRange(targetRowIndex, 6).setValue(newFileUrl);
-      } catch (e) {
-        Logger.log("更換圖片失敗: " + e.toString());
-      }
-    }
-  }
-
   sheet.getRange(targetRowIndex, 9).setValue(new Date());
+
+  const finalUrls = updatedImageUrls !== null
+    ? updatedImageUrls
+    : parseImageUrls(rows[targetRowIndex - 1][5]);
 
   return jsonResponse({
     status: "success",
-    message: "修改已儲存"
+    message: "修改已儲存",
+    imageUrl: finalUrls[0] || "",
+    imageUrls: finalUrls
+  });
+}
+
+// 單張圖片獨立預先上傳端點 (避免超多張大圖單次請求過大)
+function handleUploadImage(data) {
+  const base64Image = String(data.image || "").trim();
+  if (!base64Image || base64Image.indexOf("data:image") === -1) {
+    throw new Error("無效的圖片資料格式");
+  }
+  const fileUrl = saveBase64ImageToDrive(base64Image, data.index);
+  return jsonResponse({
+    status: "success",
+    url: fileUrl
   });
 }
 
@@ -869,9 +927,56 @@ function handleMoveCard(data) {
 
 
 // =============================================================================
-// 🖼️ 圖片儲存模組 (專屬存入「雲端記事牆資料截圖照片」資料夾，支援 WebP 壓縮格式)
+// 🖼️ 圖片儲存與多圖序列解析模組 (支援單張相容與至多 10 張 JSON 陣列儲存)
 // =============================================================================
-function saveBase64ImageToDrive(base64Data) {
+function parseImageUrls(rawValue) {
+  if (!rawValue) return [];
+  if (Array.isArray(rawValue)) {
+    return rawValue.map(u => String(u || "").trim()).filter(Boolean);
+  }
+  const str = String(rawValue).trim();
+  if (!str) return [];
+  if (str.charAt(0) === "[") {
+    try {
+      const parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) {
+        return parsed.map(u => String(u || "").trim()).filter(Boolean);
+      }
+    } catch (e) {}
+  }
+  return [str];
+}
+
+function serializeImageUrls(urls) {
+  const clean = (urls || [])
+    .map(u => String(u || "").trim())
+    .filter(Boolean)
+    .slice(0, MAX_IMAGES_PER_POST);
+  if (clean.length === 0) return "";
+  if (clean.length === 1) return clean[0];
+  return JSON.stringify(clean);
+}
+
+function resolveImagesInput(rawImages) {
+  const savedUrls = [];
+  for (let i = 0; i < rawImages.length; i++) {
+    const item = String(rawImages[i] || "").trim();
+    if (!item) continue;
+    if (item.indexOf("https://") === 0 || item.indexOf("http://") === 0) {
+      savedUrls.push(item);
+    } else if (item.indexOf("data:image") !== -1) {
+      try {
+        savedUrls.push(saveBase64ImageToDrive(item, i));
+      } catch (imgErr) {
+        Logger.log("第 " + (i + 1) + " 張圖片儲存異常：" + imgErr.toString());
+        throw new Error("第 " + (i + 1) + " 張圖片上傳雲端硬碟失敗：" + imgErr.message);
+      }
+    }
+  }
+  return savedUrls;
+}
+
+function saveBase64ImageToDrive(base64Data, index) {
   const parts = base64Data.split(",");
   const base64String = parts.length > 1 ? parts[1] : parts[0];
   
@@ -883,12 +988,17 @@ function saveBase64ImageToDrive(base64Data) {
   } else if (parts.length > 1 && (parts[0].indexOf("image/jpeg") !== -1 || parts[0].indexOf("image/jpg") !== -1)) {
     mimeType = "image/jpeg";
     ext = ".jpg";
+  } else if (parts.length > 1 && parts[0].indexOf("image/gif") !== -1) {
+    mimeType = "image/gif";
+    ext = ".gif";
   }
 
+  const idxTag = index !== undefined && index !== null ? "_" + index : "";
+  const randTag = "_" + Math.floor(Math.random() * 10000);
   const blob = Utilities.newBlob(
     Utilities.base64Decode(base64String),
     mimeType,
-    "padlet_" + new Date().getTime() + ext
+    "padlet_" + new Date().getTime() + idxTag + randTag + ext
   );
 
   const targetFolder = DriveApp.getFolderById(PHOTO_FOLDER_ID);
