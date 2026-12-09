@@ -133,7 +133,8 @@ clasp deploy -i "AKfycbznuGd3oq8QhzY4av8deOdNUS-f9b-r_fDqMPZl0DnXIIOEd4Ca5KlfqPZ
 
 ## 8. 下一階段功能開發交接指引 (Next Session Kickoff)
 
-接棒的 AI 助手或開發人員可直接自 `docs/05_TODO_LIST.md` 中的 **Phase 4** 優先項目開展：
-1. **HTML5 拖曳排序模組 (Drag & Drop Engine)**：同欄位上下排序與跨欄位主題轉移。
-2. **前端 Canvas WebP 圖片智慧壓縮**：於客戶端直接將貼上或選取之大圖壓縮為 WebP，節省 Drive 儲存空間。
-3. **即時模糊搜尋與標籤點擊快篩**：高亮文字匹配與 `#tag` 標籤點擊直達。
+目前 Phase 1 ～ Phase 4.5（含單貼文至多 10 張多圖上傳與相簿燈箱）已全數完成並部署上線（`v2.6.0` / clasp `@9` / Commit `d4c7946`）。  
+接棒的 AI 助手或開發人員請先檢閱 [`docs/08_WORK_LOG_AND_REUSE_GUIDE.md`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/08_WORK_LOG_AND_REUSE_GUIDE.md) 了解完整開發脈絡與可複用架構模式，並從 [`docs/05_TODO_LIST.md`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/05_TODO_LIST.md) 的 **Phase 5** 優先項目接續開發：
+1. **卡片留言與回應討論串 (`P1`)**：卡片底部折疊留言清單與免註冊短語回饋。
+2. **多看板切換與共享協作 (`P2`)**：單一帳號多看板管理與 RBAC 權限控管。
+3. **PWA 離線佇列與深色模式 (`P2`)**：IndexedDB 離線暫存自動同步與夜間主題。

@@ -1,7 +1,7 @@
 # 系統架構藍圖規格書 (Architecture Blueprint)
 
 > **專案代號**：Padlet-Style Cloud Wall App (雲端記事牆 APP)  
-> **版本**：v2.1.0  
+> **版本**：v2.6.0  
 > **核心設計思維**：無伺服器 (Serverless)、多租戶隔離 (Multi-tenant Sheet Tab Isolation)、零成本、安全防護與即時可復原。
 
 ---
@@ -37,7 +37,7 @@ graph TD
         end
         subgraph SheetDB["Google 試算表資料庫 (ID: 1n33bBAwBLvEuikyr0wRgWww8wsK5yYW33hcLYj7-STM)"]
             UserReg["工作表: Users_Registry (使用者註冊與權限表)"]
-            AdminCfg["工作表: Admin_Settings (全域參數與管理密碼)"]
+            AdminCfg["工作表: Admin_Settings (全域參數、管理密碼與封存主題清單)"]
             PublicTab["工作表: Padlet_Cards (公開記事資料)"]
             UserTab1["工作表: Cards_user_xiesong (專屬隔離工作表)"]
             UserTabN["工作表: Cards_{username} (動態擴充使用者工作表)"]
@@ -112,17 +112,20 @@ sequenceDiagram
 瀏覽器對跨網域 POST JSON 預設會觸發 `OPTIONS` 預檢請求，而 GAS Web App 處理 `OPTIONS` 容易發生 302 重導向失敗。  
 因此前端採用 `fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })` 技術，以 Simple Request 形式直達後端，規避 CORS 預檢延遲與錯誤。
 
-### 3.2 圖片儲存與 CDN 加速流程
+### 3.2 多圖智慧壓縮、自適應上傳與 CDN 加速流程 (最多 10 張)
 
 ```mermaid
 flowchart TD
-    A["使用者從剪貼簿貼上截圖 (Base64)"] --> B["前端自動建立 Blob 預覽與壓縮"]
-    B --> C["發送 createPost 攜帶 base64Image"]
-    C --> D["GAS 後端以 Utilities.base64Decode 轉換 Byte Array"]
-    D --> E["寫入指定資料夾: 雲端記事牆資料截圖照片 (15Bo8djCeOuhexWLi-6sjr5uqmfk7IFfN)"]
-    E --> F["取得 Google Drive 檔案 File ID"]
-    F --> G["轉化為 Google 全球 CDN 圖片網址:<br/>https://lh3.googleusercontent.com/d/{fileId}"]
-    G --> H["寫入試算表第 5 欄 (img_url) 並回傳前端即時渲染"]
+    A["使用者多選檔案 / 拖曳 / Ctrl+V 貼上 (至多 10 張)"] --> B["前端 Canvas 自動等比縮圖 (1600px) 並轉為 WebP (0.85)"]
+    B --> C{"新圖片 Base64 總量 > 2.5 MB ?"}
+    C -->|否| D["單次原子請求: createPost / updatePost 夾帶 images 陣列"]
+    C -->|是| E["逐張呼叫 uploadImage 預先上傳 (顯示即時進度)"]
+    E --> D2["取得 CDN URL 清單後寫入 createPost / updatePost"]
+    D --> F["GAS 後端以 Utilities.base64Decode 寫入專屬照片資料夾"]
+    D2 --> F
+    F --> G["產生全球 CDN 直連網址: https://lh3.googleusercontent.com/d/{fileId}"]
+    G --> H["1 張存純字串、2~10 張存 JSON 陣列寫入第 6 欄 (image_url)"]
+    H --> I["前端呈現卡片相簿網格與燈箱縮圖條輪播"]
 ```
 
 ---

@@ -54,6 +54,8 @@
 - [`05_TODO_LIST.md`](docs/05_TODO_LIST.md)：待開發與待辦事項清單。
 - [`06_API_DICTIONARY.md`](docs/06_API_DICTIONARY.md)：後端 POST API 與試算表資料庫字典。
 - [`07_RECOVERY_RUNBOOK.md`](docs/07_RECOVERY_RUNBOOK.md)：災難復原、緊急回滾 SOP 與 Hotfix 維運履歷。
+- [`08_WORK_LOG_AND_REUSE_GUIDE.md`](docs/08_WORK_LOG_AND_REUSE_GUIDE.md)：**專案交接工作日誌與同類零成本專案推展 SOP**。
+- [`雲端記事牆APP_使用者操作手冊.pdf`](docs/雲端記事牆APP_使用者操作手冊.pdf)（另附 `.docx` 原始檔）：一般使用者圖文並茂快速上手指南。
 
 ---
 

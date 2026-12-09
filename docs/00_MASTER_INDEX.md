@@ -40,6 +40,8 @@
 | **05** | **待辦事項清單 (Todo List)** | [`docs/05_TODO_LIST.md`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/05_TODO_LIST.md) | 依優先級排序之待開發功能、衝刺規劃 |
 | **06** | **API 協定與資料庫欄位字典** | [`docs/06_API_DICTIONARY.md`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/06_API_DICTIONARY.md) | 試算表 13 大欄位定義、所有 POST Action 規格 |
 | **07** | **災難復原與維運手冊** | [`docs/07_RECOVERY_RUNBOOK.md`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/07_RECOVERY_RUNBOOK.md) | 版本回滾 SOP、誤刪救回、權限修復、零成本維運 |
+| **08** | **交接工作日誌與同類專案推展手冊** | [`docs/08_WORK_LOG_AND_REUSE_GUIDE.md`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/08_WORK_LOG_AND_REUSE_GUIDE.md) | 完整開發日誌、可複用架構模式與新專案推展 SOP |
+| **手冊** | **一般使用者圖文操作手冊 (DOCX / PDF)** | [`docs/雲端記事牆APP_使用者操作手冊.docx`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/雲端記事牆APP_使用者操作手冊.docx) / [`.pdf`](file:///d:/志松資料/GAS程式AI運用小松資料區cs22study/線上筆記資料速記APP/docs/雲端記事牆APP_使用者操作手冊.pdf) | 供一般使用者閱讀之圖文並茂快速上手指南 |
 
 ---
 
