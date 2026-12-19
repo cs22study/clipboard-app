@@ -2954,8 +2954,14 @@
                         try { URL.revokeObjectURL(objectUrl); } catch (e) {}
                     }
                 };
-                img.onload = () => {
-                    cleanup();
+                img.onload = async () => {
+                    try {
+                        if (typeof img.decode === 'function') {
+                            await img.decode().catch(() => {});
+                        }
+                    } finally {
+                        cleanup();
+                    }
                     if ((img.naturalWidth || img.width) > 0 && (img.naturalHeight || img.height) > 0) {
                         resolve(img);
                     } else {
@@ -3009,6 +3015,19 @@
             return false;
         }
 
+        function canvasHasVisiblePixels(ctx, w, h) {
+            try {
+                const data = ctx.getImageData(0, 0, w, h).data;
+                const step = Math.max(4, Math.floor((data.length / 4) / 2000) * 4);
+                for (let i = 3; i < data.length; i += step) {
+                    if (data[i] > 0) return true;
+                }
+                return false;
+            } catch (e) {
+                return true;
+            }
+        }
+
         async function compressImageForUpload(file, maxWidth = 1600, quality = 0.86) {
             if (!isSupportedImageFile(file)) {
                 throw new Error('非有效圖片檔案');
@@ -3057,11 +3076,36 @@
             const w = dims.width;
             const h = dims.height;
 
+            // 若原圖已是通用 JPG/PNG 且尺寸與體積皆在安全範圍內 (<= 1.2MB)，直接保留原圖不經 Canvas 重編碼，徹底避開裝置 GPU 繪圖異常
+            const isUniversalSmallOriginal = (inferredMime === 'image/jpeg' || inferredMime === 'image/png')
+                && originalSize > 0
+                && originalSize <= 1.2 * 1024 * 1024
+                && w === origW
+                && h === origH;
+            if (isUniversalSmallOriginal) {
+                const origDataUrl = await readFileAsDataUrl(file, inferredMime);
+                const origDataBytes = Math.round((origDataUrl.length - origDataUrl.indexOf(',') - 1) * 0.75);
+                return {
+                    base64: origDataUrl,
+                    originalSize: originalSize,
+                    compressedSize: origDataBytes,
+                    savings: 0,
+                    dimensions: `${origW} × ${origH}`,
+                    format: inferredMime === 'image/jpeg' ? 'JPG' : 'PNG'
+                };
+            }
+
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
             ctx.drawImage(img, 0, 0, w, h);
+
+            if (!canvasHasVisiblePixels(ctx, w, h)) {
+                canvas.width = 0;
+                canvas.height = 0;
+                throw new Error('Canvas 繪製結果為空白透明畫面');
+            }
 
             const alphaCapable = ['image/png', 'image/webp', 'image/svg+xml', 'image/avif', 'image/x-icon', 'image/gif'].includes(inferredMime);
             const hasAlpha = alphaCapable ? canvasHasTransparency(ctx, w, h) : false;

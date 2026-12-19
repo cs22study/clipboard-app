@@ -454,7 +454,7 @@ test('Frontend: compressImageForUpload converts Redmi Pad WebP to universal JPG,
     assert.ok(out.base64.startsWith('data:image/jpeg;base64,'));
   }
 
-  // 2. Transparent PNG -> PNG
+  // 2. Transparent PNG (> 1.2MB) -> Canvas preserves PNG transparency
   {
     const { sandbox } = loadFrontendContext({
       globals: {}
@@ -467,16 +467,55 @@ test('Frontend: compressImageForUpload converts Redmi Pad WebP to universal JPG,
           drawImage: () => {},
           fillRect: () => {},
           getImageData: () => ({
-            data: new Uint8ClampedArray([255, 0, 0, 0, 0, 255, 0, 255]) // alpha=0 pixel
+            data: new Uint8ClampedArray([255, 0, 0, 0, 0, 255, 0, 255]) // has both alpha=0 and alpha=255 pixels
           })
         });
         el.toDataURL = () => 'data:image/png;base64,iVBORw0KGgo=';
       }
       return el;
     };
-    const out = await sandbox.compressImageForUpload({ name: 'logo.png', type: 'image/png', size: 120000 });
+    const out = await sandbox.compressImageForUpload({ name: 'logo.png', type: 'image/png', size: 1500000 });
     assert.equal(out.format, 'PNG');
     assert.ok(out.base64.startsWith('data:image/png;base64,'));
+  }
+
+  // 2b. Small JPG screenshot (<= 1.2MB, <= 1600px) -> direct pass-through without Canvas re-encode
+  {
+    let canvasCreated = false;
+    const { sandbox } = loadFrontendContext();
+    const origCreate = sandbox.document.createElement;
+    sandbox.document.createElement = (tag) => {
+      if (String(tag).toUpperCase() === 'CANVAS') canvasCreated = true;
+      return origCreate(tag);
+    };
+    const out = await sandbox.compressImageForUpload({ name: 'redmi_screenshot.jpg', type: 'image/jpeg', size: 320000 });
+    assert.equal(canvasCreated, false);
+    assert.equal(out.format, 'JPG');
+    assert.ok(out.base64.startsWith('data:image/jpeg;base64,'));
+  }
+
+  // 2c. Blank all-transparent Canvas (alpha=0 everywhere) -> rejected instead of uploading corrupt blank image
+  {
+    const { sandbox } = loadFrontendContext();
+    sandbox.document.createElement = (tag) => {
+      const el = makeFakeElement('');
+      el.tagName = String(tag).toUpperCase();
+      if (el.tagName === 'CANVAS') {
+        el.getContext = () => ({
+          drawImage: () => {},
+          fillRect: () => {},
+          getImageData: () => ({
+            data: new Uint8ClampedArray([0, 0, 0, 0, 0, 0, 0, 0])
+          })
+        });
+        el.toDataURL = () => 'data:image/png;base64,BLANK';
+      }
+      return el;
+    };
+    await assert.rejects(
+      () => sandbox.compressImageForUpload({ name: 'gpu_bug.webp', type: 'image/webp', size: 400000 }),
+      /空白透明畫面/
+    );
   }
 
   // 3. GIF <= 3.5MB -> preserved as GIF

@@ -1,7 +1,7 @@
 # 專案交接工作日誌與同類專案推展手冊 (Handover Work Log & Reuse Guide)
 
 > **專案名稱**：雲端記事牆 APP (Padlet 模式)  
-> **最終交付版本**：`v2.7.0`（PWA 快取：`padlet-wall-app-v2.7` / GAS Deployment `@10`）  
+> **最終交付版本**：`v2.7.1`（PWA 快取：`padlet-wall-app-v2.8` / GAS Deployment `@10`）  
 > **最後更新日期**：2026-12-19  
 > **文件目的**：完整記錄本專案從規劃、上線、Hotfix 排錯至 v2.6.0 多圖升級之工程歷程與架構經驗，作為後續維運交接及推展其他「Google Apps Script + Google Sheets + Google Drive + GitHub Pages」零成本應用專案之標準參考範本。
 
@@ -33,6 +33,7 @@
 | `2026-12-08` | **Phase 4.5 (單貼文多圖上傳)** | 因應使用者回報每則貼文僅限 1 張圖片不敷使用，設計並實作單貼文最多上傳 **10 張**照片/圖片：後端 `Code.gs` 新增 `MAX_IMAGES_PER_POST = 10`、`parseImageUrls` / `serializeImageUrls` 向下相容 `image_url` 與 `uploadImage` 端點；前端 `index.html` 實作多選/拖曳/`Ctrl+V` 多圖、批次 WebP 壓縮、縮圖調序/單張移除、超過 2.5MB 自動逐張預上傳、卡片拼貼相簿 (`+N`)、燈箱展平縮圖條與 Markdown 多圖匯出；通過 Node 模擬與線上 GET 驗證並發布。 | `d4c7946` (`v2.6.0` / clasp `@9`) |
 | `2026-12-09` | **文件總結與使用者手冊** | 補齊架構藍圖與產品路線圖進度、撰寫本交接工作日誌，並製作一般使用者圖文操作手冊（`.docx` 與 `.pdf` 雙格式）。 | 交接結案 (`v2.6.0`) |
 | `2026-12-19` | **Hotfix #07 (跨平台圖檔相容與登入體驗修復)** | 解決 Redmi Pad WebP 截圖無法在記事區開啟查看與 iPhone iOS (HEIC/HEIF) 圖檔不相容問題：新增 `file.type` 空值與副檔名推斷、iOS HEIC 雙軌解碼（原生 + 按需 `heic2any`）、iOS Safari Canvas 記憶體與長截圖尺寸防護、統一轉為通用 JPG/PNG/GIF 儲存；擴充 `Code.gs` 全圖檔 MIME 對應表；卡片與燈箱加入 `referrerpolicy="no-referrer"`、`draggable="false"`、Drive 多重縮圖備援網址自動重試與「開啟原圖」連結；另於帳號切換/登入與註冊密碼欄位新增檢視眼睛切換按鈕 (`togglePasswordVisibility`)；更新 `sw.js` 快取為 `padlet-wall-app-v2.7` 並通過 `tests/image-compat.test.mjs` 自動化測試（10/10 通過）。 | `v2.7.0` / clasp `@10` |
+| `2026-12-19` | **Hotfix #07.1 (Redmi Pad Canvas 空白透明防呆與原圖直傳)** | 針對行動裝置 GPU 繪圖 readback 產生全透明空白圖檔風險，新增 `img.decode()` 等待、`willReadFrequently: true` 軟體 Canvas、`canvasHasVisiblePixels()` 空白畫面攔截，以及 $\le 1.2\text{ MB}$ 安全尺寸 JPG/PNG 原圖直傳機制；更新 `sw.js` 快取為 `padlet-wall-app-v2.8`，自動化測試擴充至 10/10 含子情境全數通過。 | `v2.7.1` / GitHub Pages |
 
 ---
 
