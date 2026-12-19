@@ -514,17 +514,45 @@
             margin-bottom: 6px;
             line-height: 1.4;
         }
+        .card-img-wrap {
+            position: relative;
+            margin: 6px 0 10px 0;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: pointer;
+            background: #ECEFF1;
+            touch-action: manipulation;
+        }
         .card-img {
             width: 100%;
             border-radius: var(--radius-sm);
-            margin: 6px 0 10px 0;
             display: block;
             cursor: pointer;
             object-fit: cover;
             max-height: 220px;
             transition: opacity 0.2s;
+            -webkit-user-drag: none;
+            user-select: none;
         }
+        .card-img-wrap:hover .card-img,
         .card-img:hover { opacity: 0.92; }
+        .card-img-fallback {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 18px 12px;
+            min-height: 88px;
+            background: #F5F7FA;
+            border: 1px dashed #B0BEC5;
+            border-radius: var(--radius-sm);
+            color: #455A64;
+            font-size: 0.84rem;
+            text-align: center;
+            cursor: pointer;
+        }
+        .card-img-fallback:hover { background: #ECEFF1; }
 
         /* 多圖瀑布流相簿網格 (最多 10 張) */
         .card-img-gallery {
@@ -546,6 +574,7 @@
             overflow: hidden;
             cursor: pointer;
             background: #ECEFF1;
+            touch-action: manipulation;
         }
         .card-img-gallery.count-2 .card-gallery-item { height: 132px; }
         .card-img-gallery.count-3 .card-gallery-item:first-child {
@@ -558,6 +587,8 @@
             object-fit: cover;
             display: block;
             transition: transform 0.2s, opacity 0.2s;
+            -webkit-user-drag: none;
+            user-select: none;
         }
         .card-gallery-item:hover img {
             opacity: 0.92;
@@ -728,6 +759,36 @@
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.15);
+        }
+        .password-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-input-wrap input {
+            padding-right: 40px;
+        }
+        .btn-toggle-password {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            color: var(--text-sub);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            touch-action: manipulation;
+            transition: color 0.15s, background 0.15s;
+        }
+        .btn-toggle-password:hover {
+            color: var(--text-main);
+            background: rgba(0, 0, 0, 0.06);
         }
         .preview-box {
             width: 100%;
@@ -950,6 +1011,35 @@
             font-size: 0.82rem;
             font-weight: 600;
         }
+        .lightbox-open-orig-btn {
+            color: #81D4FA;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 3px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(129, 212, 250, 0.45);
+            background: rgba(255, 255, 255, 0.08);
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .lightbox-open-orig-btn:hover {
+            background: rgba(129, 212, 250, 0.22);
+        }
+        .lightbox-error-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 32px 28px;
+            background: rgba(30, 41, 59, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-md);
+            color: #ECEFF1;
+            text-align: center;
+            max-width: 420px;
+        }
         .lightbox-thumbs {
             display: flex;
             gap: 6px;
@@ -1155,7 +1245,12 @@
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">密碼：</label>
-                    <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="輸入密碼 (預設 admin 密碼為 8888)">
+                    <div class="password-input-wrap">
+                        <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="輸入密碼 (預設 admin 密碼為 8888)">
+                        <button type="button" class="btn-toggle-password" id="btnToggleLoginPassword" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="顯示密碼" aria-pressed="false" title="顯示/隱藏密碼">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary" id="btnSubmitLogin" style="width: 100%; margin-top: 8px;">登入我的專屬看板</button>
             </form>
@@ -1173,7 +1268,12 @@
                 </div>
                 <div class="form-group">
                     <label for="regPassword">登入密碼 (至少 4 碼)：</label>
-                    <input type="password" id="regPassword" name="reg_password" autocomplete="new-password" placeholder="設定您的登入密碼">
+                    <div class="password-input-wrap">
+                        <input type="password" id="regPassword" name="reg_password" autocomplete="new-password" placeholder="設定您的登入密碼">
+                        <button type="button" class="btn-toggle-password" id="btnToggleRegPassword" onclick="togglePasswordVisibility('regPassword', this)" aria-label="顯示密碼" aria-pressed="false" title="顯示/隱藏密碼">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary" id="btnSubmitRegister" style="width: 100%; margin-top: 8px;">立即開闢我的獨立空間</button>
             </form>
@@ -1229,7 +1329,7 @@
                     <span>附圖（可選，支援多選、拖曳或 Ctrl+V 貼上）</span>
                     <span class="image-count-badge" id="newCardImageCount">0 / 10 張</span>
                 </label>
-                <input type="file" id="newCardFileInput" accept="image/*" multiple style="display: none;">
+                <input type="file" id="newCardFileInput" accept="image/*,image/webp,image/heic,image/heif,image/avif" multiple style="display: none;">
                 <div style="display: flex; gap: 8px;">
                     <button type="button" class="btn btn-outline" id="btnSelectNewImage" style="flex: 1;">📸 選擇相片 / 新增圖片 (可多選)</button>
                     <button type="button" class="btn btn-outline" id="btnClearNewImages" style="color: var(--danger); display: none;">🗑️ 清空</button>
@@ -1290,7 +1390,7 @@
                     <span>圖片管理（支援新增、排序或移除）</span>
                     <span class="image-count-badge" id="editCardImageCount">0 / 10 張</span>
                 </label>
-                <input type="file" id="editCardFileInput" accept="image/*" multiple style="display: none;">
+                <input type="file" id="editCardFileInput" accept="image/*,image/webp,image/heic,image/heif,image/avif" multiple style="display: none;">
                 <div style="display: flex; gap: 8px;">
                     <button type="button" class="btn btn-outline" id="btnReplaceImage" style="flex: 1;">📸 新增圖片 (可多選)</button>
                     <button type="button" class="btn btn-outline" id="btnRemoveImage" style="color: var(--danger);">🗑️ 全部移除</button>
@@ -1447,11 +1547,17 @@
     <div class="lightbox-container" id="lightboxModal" onclick="closeLightbox(event)">
         <button type="button" class="lightbox-nav-btn lightbox-prev" id="btnLightboxPrev" onclick="navigateLightbox(-1); event.stopPropagation();" title="上一張 (鍵盤 ←)">‹</button>
         <div class="lightbox-content-box" onclick="event.stopPropagation();">
-            <img id="lightboxImg" src="" alt="放大檢視">
+            <img id="lightboxImg" src="" alt="放大檢視" referrerpolicy="no-referrer" draggable="false">
+            <div id="lightboxErrorBox" class="lightbox-error-box">
+                <div style="font-size: 2.2rem;">🖼️</div>
+                <div style="font-size: 0.95rem; line-height: 1.5;">此圖片格式無法在目前瀏覽器直接預覽，或雲端縮圖暫時無法載入。</div>
+                <a id="btnLightboxErrorOpen" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🔗 在新分頁開啟圖片檢視</a>
+            </div>
             <div class="lightbox-caption" id="lightboxCaption">
                 <span id="lightboxTopicBadge" class="lightbox-topic-badge"></span>
                 <span id="lightboxTitleText"></span>
                 <span id="lightboxCounter" class="lightbox-counter">1 / 1</span>
+                <a id="btnLightboxOpenOriginal" class="lightbox-open-orig-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="在新分頁開啟原始圖片">🔗 開啟原圖</a>
             </div>
             <div class="lightbox-thumbs" id="lightboxThumbs"></div>
         </div>
@@ -1672,7 +1778,29 @@
             savePendingEmptyTopics(list);
         }
 
+        const EYE_ICON_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const EYE_ICON_CLOSED = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+        window.togglePasswordVisibility = function(inputId, btnEl, forceHide = false) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const showPlain = forceHide ? false : (input.type === 'password');
+            input.type = showPlain ? 'text' : 'password';
+            if (btnEl) {
+                btnEl.innerHTML = showPlain ? EYE_ICON_CLOSED : EYE_ICON_OPEN;
+                btnEl.setAttribute('aria-pressed', showPlain ? 'true' : 'false');
+                btnEl.setAttribute('aria-label', showPlain ? '隱藏密碼' : '顯示密碼');
+                btnEl.title = showPlain ? '隱藏密碼' : '顯示密碼';
+            }
+        };
+
+        function resetAuthPasswordVisibility() {
+            togglePasswordVisibility('loginPassword', document.getElementById('btnToggleLoginPassword'), true);
+            togglePasswordVisibility('regPassword', document.getElementById('btnToggleRegPassword'), true);
+        }
+
         userStatusPill.onclick = () => {
+            resetAuthPasswordVisibility();
             switchUserAuthTab('tabLogin');
             document.getElementById('modalUserAuth').classList.add('show');
         };
@@ -2309,7 +2437,73 @@
         setupColorPalette('newColorPalette', (c) => selectedNewColor = c);
         setupColorPalette('editColorPalette', (c) => selectedEditColor = c);
 
-        // ================= 5. 新增記事與多圖上傳管理邏輯 (最多 10 張) =================
+        // ================= 5. 新增記事與多圖上傳管理邏輯 (最多 10 張 + 跨平台通用相容) =================
+        function getDriveFileId(url) {
+            if (!url || typeof url !== 'string') return '';
+            const trimmed = url.trim();
+            if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return '';
+            let match = trimmed.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            match = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            match = trimmed.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*[?&]?id=([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            return '';
+        }
+
+        function getImageCandidateUrls(url) {
+            const clean = String(url || '').trim();
+            if (!clean) return [];
+            const fileId = getDriveFileId(clean);
+            if (!fileId) return [clean];
+            const candidates = [
+                clean,
+                `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`,
+                `https://lh3.googleusercontent.com/d/${fileId}=w1600`,
+                `https://drive.google.com/uc?export=view&id=${fileId}`
+            ];
+            return [...new Set(candidates)];
+        }
+
+        function getDriveViewerUrl(url) {
+            const clean = String(url || '').trim();
+            const fileId = getDriveFileId(clean);
+            return fileId ? `https://drive.google.com/file/d/${fileId}/view` : clean;
+        }
+
+        function buildResilientImgAttrs(url) {
+            const candidates = getImageCandidateUrls(url);
+            const firstSrc = candidates[0] || String(url || '');
+            return `src="${escapeHtml(firstSrc)}" referrerpolicy="no-referrer" draggable="false" decoding="async" data-fallbacks="${escapeHtml(JSON.stringify(candidates))}" data-fallback-idx="0" onerror="handleCardImgError(this)"`;
+        }
+
+        window.handleCardImgError = function(imgEl) {
+            if (!imgEl) return;
+            let candidates = [];
+            try {
+                candidates = JSON.parse(imgEl.dataset.fallbacks || '[]');
+            } catch (e) {
+                candidates = [];
+            }
+            const nextIdx = (parseInt(imgEl.dataset.fallbackIdx || '0', 10) || 0) + 1;
+            if (nextIdx < candidates.length) {
+                imgEl.dataset.fallbackIdx = String(nextIdx);
+                imgEl.src = candidates[nextIdx];
+                return;
+            }
+            imgEl.onerror = null;
+            const parent = imgEl.parentElement;
+            if (parent && (parent.classList.contains('card-img-wrap') || parent.classList.contains('card-gallery-item'))) {
+                imgEl.style.display = 'none';
+                if (!parent.querySelector('.card-img-fallback')) {
+                    const fb = document.createElement('div');
+                    fb.className = 'card-img-fallback';
+                    fb.innerHTML = '<span style="font-size:1.35rem;">🖼️</span><span>預覽載入異常，點擊開啟檢視</span>';
+                    parent.appendChild(fb);
+                }
+            }
+        };
+
         function getCardImages(card) {
             if (!card) return [];
             if (Array.isArray(card.imageUrls) && card.imageUrls.length > 0) {
@@ -2331,8 +2525,9 @@
         function renderCardImageGallery(card) {
             const imgs = getCardImages(card);
             if (imgs.length === 0) return '';
+            const safeCardId = escapeHtml(String(card.id));
             if (imgs.length === 1) {
-                return `<img class="card-img" src="${escapeHtml(imgs[0])}" alt="附圖" onclick="openLightboxByCard('${card.id}', 0)" loading="lazy">`;
+                return `<div class="card-img-wrap" onclick="openLightboxByCard('${safeCardId}', 0)" title="點擊放大瀏覽圖片"><img class="card-img" ${buildResilientImgAttrs(imgs[0])} alt="附圖"></div>`;
             }
 
             const displayCount = Math.min(imgs.length, 4);
@@ -2343,8 +2538,8 @@
                     ? `<div class="card-gallery-more-overlay">+${imgs.length - 4}</div>`
                     : '';
                 itemsHtml += `
-                    <div class="card-gallery-item" onclick="openLightboxByCard('${card.id}', ${i})" title="點擊放大瀏覽第 ${i + 1} / ${imgs.length} 張">
-                        <img src="${escapeHtml(imgs[i])}" alt="附圖 ${i + 1}" loading="lazy">
+                    <div class="card-gallery-item" onclick="openLightboxByCard('${safeCardId}', ${i})" title="點擊放大瀏覽第 ${i + 1} / ${imgs.length} 張">
+                        <img ${buildResilientImgAttrs(imgs[i])} alt="附圖 ${i + 1}">
                         ${moreOverlay}
                     </div>
                 `;
@@ -2406,7 +2601,7 @@
 
                 html += `
                     <div class="preview-thumb-card">
-                        <img src="${escapeHtml(item.src)}" alt="預覽 ${idx + 1}">
+                        <img ${buildResilientImgAttrs(item.src)} alt="預覽 ${idx + 1}">
                         <span class="preview-thumb-index">${badgeText}</span>
                         <div class="preview-thumb-actions">
                             ${idx > 0 ? `<button type="button" class="preview-thumb-btn" title="往前移動" onclick="moveModalImage('${mode}', ${idx}, -1)">◀</button>` : ''}
@@ -2443,19 +2638,73 @@
             renderImagePreviewGrid(mode);
         };
 
-        function readFileAsDataUrl(file) {
+        const IMAGE_EXT_MIME_MAP = {
+            jpg: 'image/jpeg',
+            jpeg: 'image/jpeg',
+            jfif: 'image/jpeg',
+            png: 'image/png',
+            gif: 'image/gif',
+            webp: 'image/webp',
+            heic: 'image/heic',
+            heif: 'image/heif',
+            avif: 'image/avif',
+            bmp: 'image/bmp',
+            svg: 'image/svg+xml',
+            tif: 'image/tiff',
+            tiff: 'image/tiff',
+            ico: 'image/x-icon'
+        };
+
+        function getFileExtension(file) {
+            const name = (file && file.name) ? String(file.name) : '';
+            const dotIdx = name.lastIndexOf('.');
+            return dotIdx !== -1 ? name.slice(dotIdx + 1).toLowerCase() : '';
+        }
+
+        function inferImageMimeType(file) {
+            if (!file) return '';
+            const rawType = (file.type || '').toLowerCase().trim();
+            if (rawType.startsWith('image/')) {
+                if (rawType === 'image/jpg' || rawType === 'image/pjpeg') return 'image/jpeg';
+                return rawType;
+            }
+            const ext = getFileExtension(file);
+            return IMAGE_EXT_MIME_MAP[ext] || '';
+        }
+
+        function isSupportedImageFile(file) {
+            return Boolean(inferImageMimeType(file));
+        }
+
+        function isHeicOrHeifFile(file) {
+            const mime = inferImageMimeType(file);
+            const ext = getFileExtension(file);
+            return mime === 'image/heic' || mime === 'image/heif' || mime === 'image/heic-sequence' || mime === 'image/heif-sequence' || ext === 'heic' || ext === 'heif';
+        }
+
+        function readFileAsDataUrl(file, forcedMime) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
-                reader.onload = (evt) => resolve(evt.target.result);
+                reader.onload = (evt) => {
+                    let result = String(evt.target.result || '');
+                    const targetMime = forcedMime || inferImageMimeType(file);
+                    if (targetMime && result.startsWith('data:') && !result.startsWith('data:image/')) {
+                        const commaIdx = result.indexOf(',');
+                        if (commaIdx !== -1) {
+                            result = `data:${targetMime};base64,${result.slice(commaIdx + 1)}`;
+                        }
+                    }
+                    resolve(result);
+                };
                 reader.onerror = () => reject(new Error('檔案讀取失敗'));
                 reader.readAsDataURL(file);
             });
         }
 
         async function addImagesToModal(mode, fileList) {
-            const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+            const files = Array.from(fileList || []).filter(isSupportedImageFile);
             if (files.length === 0) {
-                showToast('請選擇有效的圖片檔案', 'error');
+                showToast('請選擇有效的圖片檔案（支援 JPG/PNG/WebP/HEIC/HEIF/GIF 等）', 'error');
                 return;
             }
 
@@ -2475,16 +2724,16 @@
             const previewEl = document.getElementById(ctx.previewBoxId);
             if (previewEl) {
                 previewEl.classList.add('is-empty');
-                previewEl.innerHTML = `<span style="color:var(--primary);">⚡ 智慧 WebP 壓縮處理中 (0 / ${targetFiles.length})...</span>`;
+                previewEl.innerHTML = `<span style="color:var(--primary);">⚡ 跨平台圖片優化與轉檔處理中 (0 / ${targetFiles.length})...</span>`;
             }
 
             for (let i = 0; i < targetFiles.length; i++) {
                 const file = targetFiles[i];
                 if (previewEl) {
-                    previewEl.innerHTML = `<span style="color:var(--primary);">⚡ 智慧 WebP 壓縮處理中 (${i + 1} / ${targetFiles.length})...</span>`;
+                    previewEl.innerHTML = `<span style="color:var(--primary);">⚡ 跨平台圖片優化與轉檔處理中 (${i + 1} / ${targetFiles.length})...</span>`;
                 }
                 try {
-                    const result = await compressImageToWebP(file);
+                    const result = await compressImageForUpload(file);
                     ctx.list.push({
                         id: 'img_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
                         src: result.base64,
@@ -2498,17 +2747,23 @@
                         }
                     });
                 } catch (err) {
-                    console.error('壓縮失敗，改用原圖', err);
-                    try {
-                        const rawUrl = await readFileAsDataUrl(file);
-                        ctx.list.push({
-                            id: 'img_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
-                            src: rawUrl,
-                            isExisting: false,
-                            meta: null
-                        });
-                    } catch (readErr) {
-                        showToast(`第 ${i + 1} 張圖片讀取失敗`, 'error');
+                    console.error('圖片轉檔壓縮失敗:', err);
+                    const mime = inferImageMimeType(file);
+                    const webNativeSafe = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'].includes(mime);
+                    if (webNativeSafe && file.size <= 3.5 * 1024 * 1024) {
+                        try {
+                            const rawUrl = await readFileAsDataUrl(file, mime);
+                            ctx.list.push({
+                                id: 'img_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+                                src: rawUrl,
+                                isExisting: false,
+                                meta: null
+                            });
+                        } catch (readErr) {
+                            showToast(`第 ${i + 1} 張圖片讀取失敗`, 'error');
+                        }
+                    } else {
+                        showToast(`第 ${i + 1} 張圖片轉檔失敗：${err.message || '不支援的格式或過大檔案'}`, 'error');
                     }
                 }
             }
@@ -2647,9 +2902,9 @@
             const items = (e.clipboardData && e.clipboardData.items) ? e.clipboardData.items : [];
             const pastedFiles = [];
             for (let i = 0; i < items.length; i++) {
-                if (items[i].type.indexOf('image') !== -1) {
+                if (items[i].kind === 'file' || (items[i].type && items[i].type.indexOf('image') !== -1)) {
                     const file = items[i].getAsFile();
-                    if (file) pastedFiles.push(file);
+                    if (file && isSupportedImageFile(file)) pastedFiles.push(file);
                 }
             }
             if (pastedFiles.length > 0) {
@@ -2659,59 +2914,198 @@
             }
         });
 
-        // ================= 前端 Canvas WebP 圖片智慧壓縮模組 =================
-        function compressImageToWebP(file, maxWidth = 1600, quality = 0.85) {
-            return new Promise((resolve, reject) => {
-                if (!file || !file.type.startsWith('image/')) {
-                    return reject(new Error('非有效圖片檔案'));
-                }
-                const originalSize = file.size;
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxWidth || h > maxWidth) {
-                            if (w > h) {
-                                h = Math.round((h * maxWidth) / w);
-                                w = maxWidth;
-                            } else {
-                                w = Math.round((w * maxWidth) / h);
-                                h = maxWidth;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
+        // ================= 跨平台通用圖片解碼與壓縮模組 (支援 WebP/HEIC/HEIF/長截圖/通用 JPEG/PNG) =================
+        let heicLoaderPromise = null;
+        function ensureHeicConverterLoaded() {
+            if (typeof window.heic2any === 'function') {
+                return Promise.resolve(window.heic2any);
+            }
+            if (heicLoaderPromise) return heicLoaderPromise;
 
-                        let mimeType = 'image/webp';
-                        let dataUrl = canvas.toDataURL(mimeType, quality);
-                        if (dataUrl.indexOf('data:image/webp') === -1) {
-                            mimeType = 'image/jpeg';
-                            dataUrl = canvas.toDataURL(mimeType, quality);
-                        }
-
-                        const compressedSize = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 0.75);
-                        const savings = Math.max(0, Math.round(((originalSize - compressedSize) / originalSize) * 100));
-
-                        resolve({
-                            base64: dataUrl,
-                            originalSize: originalSize,
-                            compressedSize: compressedSize,
-                            savings: savings,
-                            dimensions: `${w} × ${h}`,
-                            format: mimeType.split('/')[1].toUpperCase()
-                        });
-                    };
-                    img.onerror = () => reject(new Error('圖片解析失敗'));
-                    img.src = e.target.result;
-                };
-                reader.onerror = () => reject(new Error('檔案讀取失敗'));
-                reader.readAsDataURL(file);
+            const loadScript = (src) => new Promise((res, rej) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = () => (typeof window.heic2any === 'function' ? res(window.heic2any) : rej(new Error('heic2any 未就緒')));
+                s.onerror = () => rej(new Error('heic2any 載入失敗'));
+                document.head.appendChild(s);
             });
+
+            heicLoaderPromise = loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js')
+                .catch(() => loadScript('https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js'))
+                .catch(err => {
+                    heicLoaderPromise = null;
+                    throw err;
+                });
+            return heicLoaderPromise;
+        }
+
+        function decodeImageElementFromBlob(blob) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                let objectUrl = '';
+                try {
+                    objectUrl = URL.createObjectURL(blob);
+                } catch (e) {
+                    objectUrl = '';
+                }
+                const cleanup = () => {
+                    if (objectUrl) {
+                        try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+                    }
+                };
+                img.onload = () => {
+                    cleanup();
+                    if ((img.naturalWidth || img.width) > 0 && (img.naturalHeight || img.height) > 0) {
+                        resolve(img);
+                    } else {
+                        reject(new Error('圖片尺寸無效'));
+                    }
+                };
+                img.onerror = () => {
+                    cleanup();
+                    reject(new Error('瀏覽器無法直接解碼此圖片格式'));
+                };
+                if (objectUrl) {
+                    img.src = objectUrl;
+                } else {
+                    readFileAsDataUrl(blob).then(dataUrl => { img.src = dataUrl; }).catch(reject);
+                }
+            });
+        }
+
+        function computeSafeCanvasDimensions(origW, origH, maxWidth = 1600) {
+            let w = Math.max(1, Math.round(origW || 1));
+            let h = Math.max(1, Math.round(origH || 1));
+            const isTallScrollshot = (h / w) >= 2.2;
+            const maxW = maxWidth;
+            const maxH = isTallScrollshot ? 2800 : maxWidth;
+            const maxPixels = 3600000; // 保護 iOS Safari Canvas 記憶體上限
+
+            if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+            }
+            if (h > maxH) {
+                w = Math.round((w * maxH) / h);
+                h = maxH;
+            }
+            if (w * h > maxPixels) {
+                const scale = Math.sqrt(maxPixels / (w * h));
+                w = Math.max(1, Math.round(w * scale));
+                h = Math.max(1, Math.round(h * scale));
+            }
+            return { width: Math.max(1, w), height: Math.max(1, h) };
+        }
+
+        function canvasHasTransparency(ctx, w, h) {
+            try {
+                const data = ctx.getImageData(0, 0, w, h).data;
+                const step = Math.max(4, Math.floor((data.length / 4) / 4000) * 4);
+                for (let i = 3; i < data.length; i += step) {
+                    if (data[i] < 250) return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function compressImageForUpload(file, maxWidth = 1600, quality = 0.86) {
+            if (!isSupportedImageFile(file)) {
+                throw new Error('非有效圖片檔案');
+            }
+            const originalSize = file.size || 0;
+            const inferredMime = inferImageMimeType(file);
+
+            // 動態 GIF 若小於 3.5MB 直接保留動圖特性
+            if (inferredMime === 'image/gif' && originalSize <= 3.5 * 1024 * 1024) {
+                const gifDataUrl = await readFileAsDataUrl(file, 'image/gif');
+                const decodedGif = await decodeImageElementFromBlob(file).catch(() => null);
+                const gw = decodedGif ? (decodedGif.naturalWidth || decodedGif.width) : 0;
+                const gh = decodedGif ? (decodedGif.naturalHeight || decodedGif.height) : 0;
+                const gifSize = Math.round((gifDataUrl.length - gifDataUrl.indexOf(',') - 1) * 0.75);
+                return {
+                    base64: gifDataUrl,
+                    originalSize: originalSize,
+                    compressedSize: gifSize,
+                    savings: 0,
+                    dimensions: gw && gh ? `${gw} × ${gh}` : 'GIF',
+                    format: 'GIF'
+                };
+            }
+
+            let img = null;
+            try {
+                img = await decodeImageElementFromBlob(file);
+            } catch (nativeErr) {
+                if (isHeicOrHeifFile(file)) {
+                    const converter = await ensureHeicConverterLoaded();
+                    let converted = await converter({
+                        blob: file,
+                        toType: 'image/jpeg',
+                        quality: 0.92
+                    });
+                    if (Array.isArray(converted)) converted = converted[0];
+                    img = await decodeImageElementFromBlob(converted);
+                } else {
+                    throw nativeErr;
+                }
+            }
+
+            const origW = img.naturalWidth || img.width;
+            const origH = img.naturalHeight || img.height;
+            const dims = computeSafeCanvasDimensions(origW, origH, maxWidth);
+            const w = dims.width;
+            const h = dims.height;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const alphaCapable = ['image/png', 'image/webp', 'image/svg+xml', 'image/avif', 'image/x-icon', 'image/gif'].includes(inferredMime);
+            const hasAlpha = alphaCapable ? canvasHasTransparency(ctx, w, h) : false;
+
+            let outputMime = hasAlpha ? 'image/png' : 'image/jpeg';
+            if (!hasAlpha) {
+                // 為 JPEG 補上白色底層，避免透明區域變黑
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'source-over';
+            }
+
+            let dataUrl = hasAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+            if (hasAlpha && dataUrl.length > 2.6 * 1024 * 1024) {
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'source-over';
+                outputMime = 'image/jpeg';
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+
+            // 釋放 iOS Safari Canvas 記憶體
+            canvas.width = 0;
+            canvas.height = 0;
+
+            const compressedSize = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 0.75);
+            const savings = originalSize > 0
+                ? Math.max(0, Math.round(((originalSize - compressedSize) / originalSize) * 100))
+                : 0;
+
+            return {
+                base64: dataUrl,
+                originalSize: originalSize,
+                compressedSize: compressedSize,
+                savings: savings,
+                dimensions: `${w} × ${h}`,
+                format: outputMime === 'image/jpeg' ? 'JPG' : 'PNG'
+            };
+        }
+
+        function compressImageToWebP(file, maxWidth = 1600, quality = 0.86) {
+            return compressImageForUpload(file, maxWidth, quality);
         }
 
         function formatBytes(bytes) {
@@ -3319,7 +3713,8 @@
         let lightboxCurrentIndex = 0;
 
         window.openLightboxByCard = function(cardId, imgIndex = 0) {
-            const currentCard = boardCards.find(c => c.id === cardId);
+            const targetId = String(cardId);
+            const currentCard = boardCards.find(c => String(c.id) === targetId);
             if (!currentCard) return;
             const currentImgs = getCardImages(currentCard);
             if (currentImgs.length === 0) return;
@@ -3334,7 +3729,7 @@
                     const baseTitle = c.title || (c.content ? c.content.substring(0, 25) : '無標題');
                     imgs.forEach((url, idx) => {
                         lightboxImages.push({
-                            id: c.id,
+                            id: String(c.id),
                             imgIndex: idx,
                             cardTotal: imgs.length,
                             url: url,
@@ -3344,7 +3739,7 @@
                     });
                 });
 
-            lightboxCurrentIndex = lightboxImages.findIndex(item => item.id === cardId && item.imgIndex === imgIndex);
+            lightboxCurrentIndex = lightboxImages.findIndex(item => String(item.id) === targetId && item.imgIndex === imgIndex);
             if (lightboxCurrentIndex === -1) lightboxCurrentIndex = 0;
 
             updateLightboxDisplay();
@@ -3382,7 +3777,35 @@
             if (!lightboxImages || lightboxImages.length === 0) return;
             const current = lightboxImages[lightboxCurrentIndex];
             const imgEl = document.getElementById('lightboxImg');
-            imgEl.src = current.url;
+            const errorBox = document.getElementById('lightboxErrorBox');
+            const btnErrorOpen = document.getElementById('btnLightboxErrorOpen');
+            const btnOpenOrig = document.getElementById('btnLightboxOpenOriginal');
+            const viewerUrl = getDriveViewerUrl(current.url);
+            const candidates = getImageCandidateUrls(current.url);
+
+            if (errorBox) errorBox.style.display = 'none';
+            if (btnErrorOpen) btnErrorOpen.href = viewerUrl;
+            if (btnOpenOrig) btnOpenOrig.href = viewerUrl;
+
+            imgEl.style.display = 'block';
+            imgEl.dataset.fallbacks = JSON.stringify(candidates);
+            imgEl.dataset.fallbackIdx = '0';
+            imgEl.onload = () => {
+                imgEl.style.display = 'block';
+                if (errorBox) errorBox.style.display = 'none';
+            };
+            imgEl.onerror = () => {
+                const nextIdx = (parseInt(imgEl.dataset.fallbackIdx || '0', 10) || 0) + 1;
+                if (nextIdx < candidates.length) {
+                    imgEl.dataset.fallbackIdx = String(nextIdx);
+                    imgEl.src = candidates[nextIdx];
+                    return;
+                }
+                imgEl.onerror = null;
+                imgEl.style.display = 'none';
+                if (errorBox) errorBox.style.display = 'flex';
+            };
+            imgEl.src = candidates[0] || current.url;
 
             const topicBadge = document.getElementById('lightboxTopicBadge');
             if (topicBadge) topicBadge.innerText = current.topic;
@@ -3401,7 +3824,7 @@
                 } else {
                     thumbsEl.style.display = 'flex';
                     thumbsEl.innerHTML = lightboxImages.map((item, idx) =>
-                        `<img class="lightbox-thumb-item ${idx === lightboxCurrentIndex ? 'active' : ''}" src="${escapeHtml(item.url)}" alt="縮圖 ${idx + 1}" onclick="jumpLightboxTo(${idx})">`
+                        `<img class="lightbox-thumb-item ${idx === lightboxCurrentIndex ? 'active' : ''}" ${buildResilientImgAttrs(item.url)} alt="縮圖 ${idx + 1}" onclick="jumpLightboxTo(${idx})">`
                     ).join('');
                     const activeThumb = thumbsEl.querySelector('.lightbox-thumb-item.active');
                     if (activeThumb && typeof activeThumb.scrollIntoView === 'function') {
@@ -3450,6 +3873,7 @@
 
         window.closeAllModals = function() {
             document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+            resetAuthPasswordVisibility();
         };
 
         const btnSearchClear = document.getElementById('btnSearchClear');
@@ -3477,8 +3901,8 @@
         document.getElementById('btnNewNote').onclick = () => openNewCardModal();
 
         function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
         function linkify(text) {

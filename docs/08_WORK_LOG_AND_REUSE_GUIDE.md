@@ -1,8 +1,8 @@
 # 專案交接工作日誌與同類專案推展手冊 (Handover Work Log & Reuse Guide)
 
 > **專案名稱**：雲端記事牆 APP (Padlet 模式)  
-> **最終交付版本**：`v2.6.0`（PWA 快取：`padlet-wall-app-v2.6` / GAS Deployment `@9`）  
-> **最後更新日期**：2026-12-09  
+> **最終交付版本**：`v2.7.0`（PWA 快取：`padlet-wall-app-v2.7` / GAS Deployment `@10`）  
+> **最後更新日期**：2026-12-19  
 > **文件目的**：完整記錄本專案從規劃、上線、Hotfix 排錯至 v2.6.0 多圖升級之工程歷程與架構經驗，作為後續維運交接及推展其他「Google Apps Script + Google Sheets + Google Drive + GitHub Pages」零成本應用專案之標準參考範本。
 
 ---
@@ -13,7 +13,7 @@
 | :--- | :--- | :--- |
 | **線上正式站台 (Frontend)** | https://cs22study.github.io/clipboard-app/ | GitHub Pages 託管（`main` 分支自動發布） |
 | **GitHub 儲存庫** | https://github.com/cs22study/clipboard-app | 雙軌版控來源 |
-| **後端 Web App API** | `https://script.google.com/macros/s/AKfycbznuGd3oq8QhzY4av8deOdNUS-f9b-r_fDqMPZl0DnXIIOEd4Ca5KlfqPZGlJmsVqM10g/exec` | GAS Deployment `@9` |
+| **後端 Web App API** | `https://script.google.com/macros/s/AKfycbznuGd3oq8QhzY4av8deOdNUS-f9b-r_fDqMPZl0DnXIIOEd4Ca5KlfqPZGlJmsVqM10g/exec` | GAS Deployment `@10` |
 | **GAS Script ID** | `1zmlLmbBDvjjds0KKQXogsL0VxL52Jjprj6dTBQzuZ1SCXMl5vikyDbZf` | 透過 `clasp` 同步更新 |
 | **資料庫 Google 試算表** | `1n33bBAwBLvEuikyr0wRgWww8wsK5yYW33hcLYj7-STM` | 分頁隔離：`Padlet_Cards`、`Cards_{username}`、`Users_Registry`、`Admin_Settings` |
 | **截圖照片 Google Drive** | `15Bo8djCeOuhexWLi-6sjr5uqmfk7IFfN` | 統一繼承「知道連結的使用者可檢視」權限 |
@@ -31,7 +31,8 @@
 | `2026-11-12` | **Hotfix #01 ～ #06** | 解決 DriveApp `setSharing` 權限例外（#01）、PowerShell `clasp.cmd` 執行限制（#02）、瀏覽器 Autofill 誤填搜尋框導致看板空白（#03/#06）、殭屍快取與一鍵回首頁（#04）、註冊表單 ID 不對齊（#05）、建立公用首頁與個人首頁雙模式無縫切換（#06）。 | `4355276`、`d6213de`、`42f05d1`、`8d82c60`、`36386c1` |
 | `2026-11-29` | **Phase 4 (互動體驗升級)** | 新增主題封存與管理彈窗（`archiveTopic` / `unarchiveTopic`）、卡片快速複製新增 (`📋`)、同主題圖片燈箱輪播 (`‹ ›` / 鍵盤方向鍵)、HTML5 原生拖曳排序與跨欄移位（`moveCard`）、前端 Canvas WebP 壓縮（1600px / 0.85）、即時模糊搜尋 `<mark>` 高亮與 `#tag` 標籤快篩。 | `e0d79dc` (`v2.5.0` / clasp `@8`) |
 | `2026-12-08` | **Phase 4.5 (單貼文多圖上傳)** | 因應使用者回報每則貼文僅限 1 張圖片不敷使用，設計並實作單貼文最多上傳 **10 張**照片/圖片：後端 `Code.gs` 新增 `MAX_IMAGES_PER_POST = 10`、`parseImageUrls` / `serializeImageUrls` 向下相容 `image_url` 與 `uploadImage` 端點；前端 `index.html` 實作多選/拖曳/`Ctrl+V` 多圖、批次 WebP 壓縮、縮圖調序/單張移除、超過 2.5MB 自動逐張預上傳、卡片拼貼相簿 (`+N`)、燈箱展平縮圖條與 Markdown 多圖匯出；通過 Node 模擬與線上 GET 驗證並發布。 | `d4c7946` (`v2.6.0` / clasp `@9`) |
-| `2026-12-09` | **文件總結與使用者手冊** | 補齊架構藍圖與產品路線圖進度、撰寫本交接工作日誌，並製作一般使用者圖文操作手冊（`.docx` 與 `.pdf` 雙格式）。 | 本次交接結案 |
+| `2026-12-09` | **文件總結與使用者手冊** | 補齊架構藍圖與產品路線圖進度、撰寫本交接工作日誌，並製作一般使用者圖文操作手冊（`.docx` 與 `.pdf` 雙格式）。 | 交接結案 (`v2.6.0`) |
+| `2026-12-19` | **Hotfix #07 (跨平台圖檔相容與登入體驗修復)** | 解決 Redmi Pad WebP 截圖無法在記事區開啟查看與 iPhone iOS (HEIC/HEIF) 圖檔不相容問題：新增 `file.type` 空值與副檔名推斷、iOS HEIC 雙軌解碼（原生 + 按需 `heic2any`）、iOS Safari Canvas 記憶體與長截圖尺寸防護、統一轉為通用 JPG/PNG/GIF 儲存；擴充 `Code.gs` 全圖檔 MIME 對應表；卡片與燈箱加入 `referrerpolicy="no-referrer"`、`draggable="false"`、Drive 多重縮圖備援網址自動重試與「開啟原圖」連結；另於帳號切換/登入與註冊密碼欄位新增檢視眼睛切換按鈕 (`togglePasswordVisibility`)；更新 `sw.js` 快取為 `padlet-wall-app-v2.7` 並通過 `tests/image-compat.test.mjs` 自動化測試（10/10 通過）。 | `v2.7.0` / clasp `@10` |
 
 ---
 

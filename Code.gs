@@ -666,14 +666,15 @@ function handleUpdatePost(data) {
     updatedImageUrls = resolveImagesInput(rawImages);
     sheet.getRange(targetRowIndex, 6).setValue(serializeImageUrls(updatedImageUrls));
   } else if (data.image) {
-    if (data.image === "REMOVE") {
+    const rawSingleImg = String(data.image).trim();
+    if (rawSingleImg === "REMOVE") {
       if (!nextContent) {
         throw new Error("記事內容與附圖不可同時為空！");
       }
       sheet.getRange(targetRowIndex, 6).setValue("");
       updatedImageUrls = [];
-    } else if (data.image.indexOf("data:image") !== -1) {
-      const newFileUrl = saveBase64ImageToDrive(data.image, 0);
+    } else if (rawSingleImg.toLowerCase().indexOf("data:image") !== -1) {
+      const newFileUrl = saveBase64ImageToDrive(rawSingleImg, 0);
       sheet.getRange(targetRowIndex, 6).setValue(newFileUrl);
       updatedImageUrls = [newFileUrl];
     }
@@ -702,7 +703,7 @@ function handleUpdatePost(data) {
 // 單張圖片獨立預先上傳端點 (避免超多張大圖單次請求過大)
 function handleUploadImage(data) {
   const base64Image = String(data.image || "").trim();
-  if (!base64Image || base64Image.indexOf("data:image") === -1) {
+  if (!base64Image || base64Image.toLowerCase().indexOf("data:image") === -1) {
     throw new Error("無效的圖片資料格式");
   }
   const fileUrl = saveBase64ImageToDrive(base64Image, data.index);
@@ -957,6 +958,45 @@ function serializeImageUrls(urls) {
   return JSON.stringify(clean);
 }
 
+const IMAGE_MIME_EXT_MAP = {
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/pjpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/heic": ".heic",
+  "image/heif": ".heif",
+  "image/heic-sequence": ".heic",
+  "image/heif-sequence": ".heif",
+  "image/avif": ".avif",
+  "image/bmp": ".bmp",
+  "image/x-ms-bmp": ".bmp",
+  "image/svg+xml": ".svg",
+  "image/tiff": ".tiff",
+  "image/x-icon": ".ico",
+  "image/vnd.microsoft.icon": ".ico"
+};
+
+function parseImageDataUri(dataUri) {
+  const raw = String(dataUri || "").trim();
+  const commaIdx = raw.indexOf(",");
+  if (commaIdx === -1) {
+    return { mimeType: "image/png", ext: ".png", base64String: raw };
+  }
+  const header = raw.substring(0, commaIdx).toLowerCase();
+  const base64String = raw.substring(commaIdx + 1).trim();
+  const mimeMatch = header.match(/^data:(image\/[a-z0-9.+-]+)/i);
+  let mimeType = mimeMatch ? mimeMatch[1].toLowerCase() : "image/png";
+  const ext = IMAGE_MIME_EXT_MAP[mimeType] || ".png";
+  if (mimeType === "image/jpg" || mimeType === "image/pjpeg") {
+    mimeType = "image/jpeg";
+  } else if (mimeType === "image/x-ms-bmp") {
+    mimeType = "image/bmp";
+  }
+  return { mimeType: mimeType, ext: ext, base64String: base64String };
+}
+
 function resolveImagesInput(rawImages) {
   const savedUrls = [];
   for (let i = 0; i < rawImages.length; i++) {
@@ -964,7 +1004,7 @@ function resolveImagesInput(rawImages) {
     if (!item) continue;
     if (item.indexOf("https://") === 0 || item.indexOf("http://") === 0) {
       savedUrls.push(item);
-    } else if (item.indexOf("data:image") !== -1) {
+    } else if (item.toLowerCase().indexOf("data:image") !== -1) {
       try {
         savedUrls.push(saveBase64ImageToDrive(item, i));
       } catch (imgErr) {
@@ -977,28 +1017,17 @@ function resolveImagesInput(rawImages) {
 }
 
 function saveBase64ImageToDrive(base64Data, index) {
-  const parts = base64Data.split(",");
-  const base64String = parts.length > 1 ? parts[1] : parts[0];
-  
-  let mimeType = "image/png";
-  let ext = ".png";
-  if (parts.length > 1 && parts[0].indexOf("image/webp") !== -1) {
-    mimeType = "image/webp";
-    ext = ".webp";
-  } else if (parts.length > 1 && (parts[0].indexOf("image/jpeg") !== -1 || parts[0].indexOf("image/jpg") !== -1)) {
-    mimeType = "image/jpeg";
-    ext = ".jpg";
-  } else if (parts.length > 1 && parts[0].indexOf("image/gif") !== -1) {
-    mimeType = "image/gif";
-    ext = ".gif";
+  const parsed = parseImageDataUri(base64Data);
+  if (!parsed.base64String) {
+    throw new Error("圖片 Base64 內容為空");
   }
 
   const idxTag = index !== undefined && index !== null ? "_" + index : "";
   const randTag = "_" + Math.floor(Math.random() * 10000);
   const blob = Utilities.newBlob(
-    Utilities.base64Decode(base64String),
-    mimeType,
-    "padlet_" + new Date().getTime() + idxTag + randTag + ext
+    Utilities.base64Decode(parsed.base64String),
+    parsed.mimeType,
+    "padlet_" + new Date().getTime() + idxTag + randTag + parsed.ext
   );
 
   const targetFolder = DriveApp.getFolderById(PHOTO_FOLDER_ID);

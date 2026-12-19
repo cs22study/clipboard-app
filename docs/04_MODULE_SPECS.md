@@ -217,14 +217,17 @@
 
 ---
 
-## 4.10 前端 Canvas WebP 圖片智慧壓縮模組 (Canvas WebP Compression)
+## 4.10 跨平台通用圖片解碼與壓縮模組 (Universal Cross-Platform Image Pipeline)
 
-- **核心目標**：零伺服器負擔、保持 GAS 執行時間小於 1 秒、節省 Google Drive 免費空間。
-- **壓縮管線**：
-  - 監聽檔案選取與 `Ctrl + V` 剪貼簿貼上事件。
-  - 使用 HTML5 Canvas 於客戶端等比例縮放尺寸（限制最大寬高 1600px）。
-  - 自動匯出為 WebP 格式（品質 0.85），若瀏覽器不支援則自動降級為 JPEG。
-  - 預覽區即時標註壓縮效益（例如：`⚡ WEBP 壓縮: 3.2 MB ➔ 180 KB (-94%)`）。
+- **核心目標**：零伺服器負擔、支援 Android / Redmi Pad (`.webp` 截圖與長截圖)、iPhone iOS (`.heic` / `.heif`) 與各式圖檔（JPG/PNG/GIF/BMP/AVIF/SVG/TIFF/ICO），確保所有裝置皆可順利上傳與檢視。
+- **上傳與轉檔管線 (`index.html`)**：
+  - 監聽檔案選取、拖曳與 `Ctrl + V` 剪貼簿貼上，同時比對 `file.type` 與副檔名（解決行動裝置檔案選擇器回傳空 MIME Type 問題）。
+  - 支援 iPhone HEIC/HEIF：優先採用瀏覽器原生解碼，若為非 Safari 瀏覽器導致原生解碼失敗，自動按需載入 `heic2any` 轉換為標準影像後再進 Canvas。
+  - Canvas 安全尺寸計算：支援標準圖檔（最大邊 1600px）與高比例長截圖（最大高度 2800px），並限制總像素 $\le 3.6\text{M}$ 以避開 iOS Safari Canvas 記憶體上限，完成後主動釋放 Canvas 記憶體。
+  - 依透明度自動決定輸出格式：不透明圖片填白底匯出為通用 **JPEG (0.86)**，具透明通道者匯出為 **PNG**，小於 $3.5\text{ MB}$ 之 **GIF** 保留動圖格式，徹底避免裝置不支援 WebP/HEIC 預覽的問題。
+- **後端 MIME 解析與防破圖備援 (`Code.gs` + `index.html`)**：
+  - `Code.gs` 的 `parseImageDataUri()` 完整對應常見與行動裝置圖片 MIME 與副檔名（`.jpg`、`.png`、`.webp`、`.gif`、`.heic`、`.heif`、`.avif`、`.bmp`、`.svg`、`.tiff`、`.ico`）。
+  - 前端卡片與燈箱圖片全面加入 `referrerpolicy="no-referrer"`、`draggable="false"`、Drive 多重備援網址自動切換（`lh3.googleusercontent.com/d/{id}` $\to$ `drive.google.com/thumbnail?id={id}&sz=w1600` $\to$ `=w1600` $\to$ `uc?export=view`），並於燈箱提供「🔗 開啟原圖」按鈕與破圖備援面板，確保既有與新上傳圖片皆可正常點擊開啟查看。
 
 ---
 
